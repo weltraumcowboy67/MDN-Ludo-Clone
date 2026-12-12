@@ -9,7 +9,7 @@
 - Nach Neustart bleiben gespeicherte Partien pausiert. Sobald 60 Sekunden lang kein Mensch verbunden ist, wird die Partie samt Speicherstand gelöscht. Neuladen stellt die Verbindung innerhalb dieser Frist automatisch wieder her. Der verbundene Host oder lokale Admin setzt fort. Ohne Wiederbeitritts-Schlüssel gibt es keine Übernahme fremder Plätze.
 - Mobile Spielansicht priorisiert Brett und Würfel. Chat ist einklappbar. Bei 360px Breite darf die Seite nicht horizontal scrollen.
 - Native Dropdowns sind vorgesehen. Globale Scrollbars, Fokusmarkierung und Reduced Motion sind in design.css definiert.
-- Prüfen: npm run typecheck, npm test, npm run build; Firefox Desktop/Mobil, beide Themes, Anmeldung, Lobby, Spielmodusdialog, aktive Partie.
+- Prüfen: npm run typecheck, npm test, npm run build; Firefox Desktop/Mobil, Spielhinweise und lange Namen, Anmeldung, Lobby, Spielmodusdialog, aktive Partie.
 
 - Solo startet ohne Bereit-Schritt, enthält keinen Chat und erlaubt alle acht Figurenfarben. Farben von Bots werden bei Bedarf getauscht.
 - Der lokale Admin kann volle oder gestartete Partien als Beobachter öffnen, ohne einen Spielerplatz zu belegen.

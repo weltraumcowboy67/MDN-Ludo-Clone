@@ -7,10 +7,6 @@ colors:
   muted: "#56645d"
   primary: "#006053"
   line: "#c8b994"
-  darkCanvas: "#081e29"
-  darkSurface: "#102f39"
-  darkInk: "#fff5da"
-  darkAccent: "#ffcb54"
 typography:
   body:
     fontFamily: "Nunito Variable, sans-serif"
@@ -38,7 +34,7 @@ components:
 Ein ruhiger Spieltisch für Freunde. Das Brett trägt die vier kräftigen Spielerfarben; die Oberfläche nimmt sich mit Papierflächen und neutralem Anthrazit zurück. Verwaltung gehört hinter /login und hat dieselbe visuelle Sprache. Vorhandene lokale Figuren-Assets bleiben erhalten.
 
 ## Colors
-`client/src/design.css` ist die maßgebliche Token- und Oberflächenschicht nach dem älteren `styles.css`. Die Frontmatter-Farben entsprechen dort `--canvas`, `--surface`, `--ink`, `--muted`, `--accent`, `--line`; Dark-Werte stehen im `data-theme="dark"`-Block. Spielerfarben bleiben fachliche Werte in `shared/src/constants.ts`. Keine zusätzlichen Farbsysteme pro Bildschirm.
+`client/src/design.css` ist die maßgebliche Token- und Oberflächenschicht nach dem älteren `styles.css`. Die Frontmatter-Farben entsprechen dort `--canvas`, `--surface`, `--ink`, `--muted`, `--accent`, `--line`. Spielerfarben bleiben fachliche Werte in `shared/src/constants.ts`. Keine zusätzlichen Farbsysteme pro Bildschirm.
 
 ## Typography
 Lokal gebündelte Nunito für lesbaren Spieltext, Lilita One für Spieltitel und Baloo 2 für Aktionen. Raumcodes benutzen Monospace. Keine Font-CDNs. Überschriften bleiben kurz, deutsche Beschriftungen nennen konkrete Aktionen.
@@ -59,7 +55,7 @@ Modal.tsx besitzt den Dialogablauf. ConfirmDialog.tsx bestätigt Verwaltungseing
 
 ## Do's and Don'ts
 - Primäraktionen mit Akzent, Nebenaktionen mit neutraler Fläche.
-- Light und Dark gleichwertig prüfen, einschließlich offener Dialoge.
+- Helle Darstellung bei allen Fensterbreiten prüfen, einschließlich offener Dialoge.
 - Adminrechte ausschließlich auf dem Server prüfen.
 - Keine erfundenen Spiele oder GitHub-Auszeichnungen als fertig bewerben.
 - Keine Tracker, externen Laufzeitfonts oder versteckten Netzwerkanfragen.

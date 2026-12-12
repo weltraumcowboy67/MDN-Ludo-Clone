@@ -3,7 +3,7 @@ import type { CSSProperties, PointerEvent } from "react";
 import { COLOR_META, getBoardConfigForMode } from "../../shared/src/constants";
 import { getAbsoluteTrackIndex, isHomePosition, isTrackPosition } from "../../shared/src/rules";
 import { BASE_POSITION, type GameStateSnapshot, type PieceState, type PlayerColor } from "../../shared/src/types";
-import { getPieceAssetForColor, useTintedPieceAssets } from "./pieceTint";
+import { Pawn } from "./Pawn";
 
 interface BoardProps {
   state: GameStateSnapshot;
@@ -36,7 +36,7 @@ export interface CaptureMarker {
 const BOARD_SIZE = 1100;
 const GRID_OFFSET = 100;
 const CELL_SIZE = 90;
-const TOKEN_SIZE = 70;
+
 const DROP_DISTANCE = 76;
 const EMPTY_LEGAL_MOVES: GameStateSnapshot["legalMoves"] = [];
 
@@ -58,7 +58,7 @@ export function Board({
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [dragState, setDragState] = useState<DragState | null>(null);
   const [animationNow, setAnimationNow] = useState(() => Date.now());
-  useTintedPieceAssets(state.players);
+
   const board = getBoardConfigForMode(state.gameMode);
   const legalMoves = disabled ? EMPTY_LEGAL_MOVES : state.legalMoves;
   const legalPieceIds = useMemo(() => new Set(legalMoves.map((move) => move.pieceId)), [legalMoves]);
@@ -172,7 +172,7 @@ export function Board({
               className={`track-cell ${startColor ? "start-cell" : ""}`}
               cx={toSvgCoord(point.x)}
               cy={toSvgCoord(point.y)}
-              r="32"
+              r="36"
               fill={startVisual ? startVisual.soft : "#f8faf9"}
               stroke={startVisual ? startVisual.hex : "#2b2b2b"}
             />
@@ -187,13 +187,16 @@ export function Board({
                 className="home-cell"
                 cx={toSvgCoord(point.x)}
                 cy={toSvgCoord(point.y)}
-                r="32"
-                fill={visual.soft}
-                stroke={visual.hex}
+                r="36"
+                fill={visual.hex}
+                stroke={visual.dark}
               />
             ));
         })}
-        {board.id === "party" ? <CenterGarden /> : <ClassicCenter />}
+        {board.id !== "party" && [0,90,180,270].map(angle=>
+          <path key={angle} transform={`rotate(${angle} 550 550)`} d="M550 80v38m-16-16 16 16 16-16" stroke="#092639" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        )}
+        {board.id === "party" ? <CenterGarden /> : <ClassicCenter state={state} />}
         {legalDestinations.map((point, index) =>
           point ? (
             <circle
@@ -225,7 +228,6 @@ export function Board({
           const renderCx = dragging ? dragState.x : cx;
           const renderCy = dragging ? dragState.y : cy;
           const visual = getVisualColorForSeat(state, piece.color);
-          const pieceHref = getPieceAssetForColor(piece.color, visual.hex);
 
           return (
             <g
@@ -234,7 +236,7 @@ export function Board({
               transform={`translate(${renderCx} ${renderCy}) scale(${selected || dragging || animating ? 1.14 : 1}) translate(${-renderCx} ${-renderCy})`}
               role={legal ? "button" : "img"}
               tabIndex={legal ? 0 : -1}
-              aria-label={`${COLOR_META[piece.color].label}e Figur ${piece.index + 1}`}
+              aria-label={`Figur ${piece.index + 1} von ${state.players.find(player=>player.color===piece.color)?.name ?? COLOR_META[piece.color].label}`}
               onPointerDown={(event) => handlePiecePointerDown(event, piece.id, legal)}
               onClick={() => legal && !dragToMove && onSelectPiece(piece.id)}
               onKeyDown={(event) => {
@@ -244,37 +246,10 @@ export function Board({
                 }
               }}
             >
-              <circle
-                className="piece-shadow"
-                cx={renderCx + 2}
-                cy={renderCy + 4}
-                r={TOKEN_SIZE / 2}
-              />
-              <circle
-                className="piece-outline"
-                cx={renderCx}
-                cy={renderCy}
-                r={TOKEN_SIZE / 2 + 4}
-                fill="none"
-              />
-              <circle
-                className="piece-ring"
-                cx={renderCx}
-                cy={renderCy}
-                r={TOKEN_SIZE / 2}
-                style={{
-                  fill: "#ffffff",
-                  stroke: selected ? "#111111" : visual.dark,
-                }}
-              />
-              <image
-                href={pieceHref}
-                x={renderCx - TOKEN_SIZE / 2 + 6}
-                y={renderCy - TOKEN_SIZE / 2 + 6}
-                width={TOKEN_SIZE - 12}
-                height={TOKEN_SIZE - 12}
-                preserveAspectRatio="xMidYMid meet"
-              />
+              <g transform={`translate(${renderCx} ${renderCy})`}>
+                {legal && <circle className="move-halo" r="41" />}
+                <Pawn color={visual.hex}/>
+              </g>
             </g>
           );
         })}
@@ -290,7 +265,6 @@ export function Board({
           const targetX = toSvgCoord(targetPoint.x);
           const targetY = toSvgCoord(targetPoint.y);
           const visual = getVisualColorForSeat(state, marker.color);
-          const pieceHref = getPieceAssetForColor(marker.color, visual.hex);
           const returnDurationMs = Math.round(marker.durationMs * 0.78);
 
           return (
@@ -315,22 +289,7 @@ export function Board({
                   dur={`${marker.durationMs}ms`}
                   fill="freeze"
                 />
-                <circle className="piece-shadow" cx="2" cy="4" r={TOKEN_SIZE / 2} />
-                <circle
-                  className="piece-ring"
-                  cx="0"
-                  cy="0"
-                  r={TOKEN_SIZE / 2}
-                  style={{ fill: "#ffffff", stroke: visual.dark }}
-                />
-                <image
-                  href={pieceHref}
-                  x={-TOKEN_SIZE / 2 + 6}
-                  y={-TOKEN_SIZE / 2 + 6}
-                  width={TOKEN_SIZE - 12}
-                  height={TOKEN_SIZE - 12}
-                  preserveAspectRatio="xMidYMid meet"
-                />
+                <Pawn color={visual.hex}/>
               </g>
               <g transform={`translate(${cx} ${cy})`}>
                 <g
@@ -369,17 +328,14 @@ function CenterGarden() {
   );
 }
 
-function ClassicCenter() {
+function ClassicCenter({state}:{state:GameStateSnapshot}) {
   return (
     <g aria-hidden="true" pointerEvents="none">
-      <polygon transform="translate(550 550) scale(.8) translate(-550 -550)" className="center-goal" points="550,470 630,550 550,630 470,550" />
-      <path fill="#ffbf26" d="M550 491 L562 538 L609 550 L562 562 L550 609 L538 562 L491 550 L538 538 Z" />
-      {[0, 90, 180, 270].map(angle => (
-        <g key={angle} transform={`rotate(${angle} 550 550) translate(350 350) scale(.72)`} fill="#dca02a">
-          <path d="M0 -46 Q6 -6 38 0 Q6 6 0 46 Q-6 6 -38 0 Q-6 -6 0 -46" />
-          <path d="M-44 12 l5 16 16 5 -16 5 -5 16 -5 -16 -16 -5 16 -5 Z" />
-        </g>
-      ))}
+      <path d="M500 500H600L550 550Z" fill={getVisualColorForSeat(state,"green").hex}/>
+      <path d="M600 500V600L550 550Z" fill={getVisualColorForSeat(state,"yellow").hex}/>
+      <path d="M600 600H500L550 550Z" fill={getVisualColorForSeat(state,"red").hex}/>
+      <path d="M500 600V500L550 550Z" fill={getVisualColorForSeat(state,"blue").hex}/>
+      <path d="M500 500H600V600H500ZM500 500L600 600M600 500L500 600" stroke="#092639" strokeWidth="4" fill="none"/>
     </g>
   );
 }
@@ -389,10 +345,11 @@ function BaseYard({ state, color }: { state: GameStateSnapshot; color: PlayerCol
   const visual = getVisualColorForSeat(state, color);
   const xValues = points.map((point) => toSvgCoord(point.x));
   const yValues = points.map((point) => toSvgCoord(point.y));
-  const x = Math.min(...xValues) - 54;
-  const y = Math.min(...yValues) - 54;
-  const width = Math.max(...xValues) - Math.min(...xValues) + 108;
-  const height = Math.max(...yValues) - Math.min(...yValues) + 108;
+  const inset = state.gameMode === "party" ? 54 : 86;
+  const x = Math.min(...xValues) - inset;
+  const y = Math.min(...yValues) - inset;
+  const width = Math.max(...xValues) - Math.min(...xValues) + 2 * inset;
+  const height = Math.max(...yValues) - Math.min(...yValues) + 2 * inset;
 
   return (
     <g>
@@ -402,9 +359,9 @@ function BaseYard({ state, color }: { state: GameStateSnapshot; color: PlayerCol
         y={y}
         width={width}
         height={height}
-        rx="56"
+        rx={width / 2}
         fill={visual.hex}
-        stroke={visual.hex}
+        stroke={visual.dark}
       />
       {points.map((point, index) => (
         <circle
@@ -413,8 +370,8 @@ function BaseYard({ state, color }: { state: GameStateSnapshot; color: PlayerCol
           cx={toSvgCoord(point.x)}
           cy={toSvgCoord(point.y)}
           r="34"
-          fill="#ffffff"
-          stroke={visual.hex}
+          fill="#ffffff" fillOpacity=".4"
+          stroke={visual.dark}
         />
       ))}
     </g>

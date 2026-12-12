@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, RefreshCw, Undo2 } from "lucide-react";
 import { defaultPieces } from "react-chessboard";
 import { SQUARES, type Square, type PieceSymbol } from "chess.js";
@@ -16,19 +16,14 @@ const names = {
   n: "Springer",
   p: "Bauer",
 };
-export default function ChessGame({
-  onBack,
-  theme,
-}: {
-  onBack: () => void;
-  theme: ReactNode;
-}) {
+export default function ChessGame({ onBack }: { onBack: () => void }) {
   const [match, setMatch] = useState(restoreMatch);
   const [selected, select] = useState<Square | null>(null);
   const [promotion, promote] = useState<Square | null>(null);
   const [flip, setFlip] = useState(false);
   const [reset, setReset] = useState<boolean | null>(null);
   const [rules, setRules] = useState(false);
+  const [warning, warn] = useState("");
   const [saveError, setSaveError] = useState(false);
   const log = useRef<HTMLOListElement>(null);
   const { bot, moves } = match;
@@ -56,6 +51,7 @@ export default function ChessGame({
   }, [thinking, game, bot, moves, reset]);
 
   function update(next: string[], computer = bot) {
+    warn("");
     setMatch({ moves: next, bot: computer });
     select(null);
     promote(null);
@@ -93,12 +89,19 @@ export default function ChessGame({
     const move = legal.find(
       (m) => m.to === square && (!piece || piece === m.promotion),
     );
+    warn("");
     if (!move) {
-      select(
-        selected !== square && game.get(square)?.color === game.turn()
-          ? square
-          : null,
-      );
+      if (game.get(square)?.color === game.turn()) {
+        select(selected === square ? null : square);
+      } else {
+        warn(
+          selected
+            ? "Zug nach " +
+                square +
+                " nicht möglich. Wähle ein markiertes Ziel."
+            : "Wähle zuerst eine eigene Figur.",
+        );
+      }
       return;
     }
     if (move.promotion && !piece) {
@@ -108,6 +111,32 @@ export default function ChessGame({
     update([...moves, move.san]);
   }
 
+  const targets = new Set(legal.map((move) => move.to)).size;
+  const lastMove = last
+    ? names[last.piece] +
+      " " +
+      last.from +
+      " → " +
+      last.to +
+      (last.captured ? " · " + names[last.captured] + " geschlagen" : "") +
+      (last.promotion ? " · " + names[last.promotion] : "")
+    : "";
+  const feedback =
+    warning ||
+    (selected
+      ? names[game.get(selected)!.type] +
+        " auf " +
+        selected +
+        " · " +
+        (targets === 0
+          ? "Kein Zug möglich"
+          : targets === 1
+            ? "1 mögliches Ziel"
+            : targets + " mögliche Ziele")
+      : lastMove ||
+        (bot
+          ? "Du spielst Weiß. Wähle eine Figur."
+          : "Wähle eine Figur, um ihre Ziele zu sehen."));
   return (
     <main className="chess-room">
       <div className="chess-wrap">
@@ -118,12 +147,11 @@ export default function ChessGame({
           <button onClick={() => setRules(true)}>
             <BookOpen /> Regeln
           </button>
-          {theme}
         </header>
         <section className="chess-board" aria-label="Schachbrett">
           {(flip ? [...SQUARES].reverse() : SQUARES).map((square, index) => {
             const piece = game.get(square);
-            const target = legal.some((move) => move.to === square);
+            const target = legal.find((move) => move.to === square);
             const checked =
               piece?.type === "k" &&
               piece.color === game.turn() &&
@@ -144,7 +172,7 @@ export default function ChessGame({
                 className={[
                   color,
                   checked ? "check" : "",
-                  target ? "target" : "",
+                  target ? (target.captured ? "target capture" : "target") : "",
                   last?.from === square || last?.to === square ? "recent" : "",
                 ].join(" ")}
                 onKeyDown={(e) => navigate(e, index)}
@@ -152,15 +180,16 @@ export default function ChessGame({
                   !finished && !thinking && piece?.color === game.turn()
                 }
                 onDragStart={(e) => {
+                  warn("");
                   select(square);
                   e.dataTransfer.setData("text/plain", square);
                 }}
                 onDragOver={(e) => {
-                  if (target) e.preventDefault();
+                  if (selected) e.preventDefault();
                 }}
                 onDrop={(e) => {
                   e.preventDefault();
-                  if (target) play(square);
+                  if (selected) play(square);
                 }}
                 onClick={() => play(square)}
                 aria-disabled={thinking || finished}
@@ -188,13 +217,19 @@ export default function ChessGame({
           <h2 role="status">
             {thinking ? "Computer überlegt …" : status(game)}
           </h2>
-          <p>
-            {finished
-              ? "Die Partie ist beendet."
-              : bot
-                ? "Du spielst Weiß. Der Computer spielt Schwarz."
-                : "Figur auswählen und auf ein markiertes Feld tippen oder ziehen."}
-          </p>
+          <div
+            className="chess-feedback"
+            role="status"
+            data-warning={!!warning}
+          >
+            {feedback}
+          </div>
+          {selected && targets > 0 && (
+            <div className="legend">
+              <span>Zug</span>
+              {legal.some((m) => m.captured) && <span>Schlagzug</span>}
+            </div>
+          )}
           <div className="tools">
             <button
               className="button-secondary"

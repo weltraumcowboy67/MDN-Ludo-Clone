@@ -22,44 +22,22 @@
   color: var(--ink);
   background: var(--canvas);
 }
-:root[data-theme="dark"] {
-  --canvas: #081e29;
-  --surface: #102f39;
-  --surface-soft: #1c4047;
-  --ink: #fff5da;
-  --muted: #b8bbc5;
-  --line: #476069;
-  --accent: #ffcb54;
-  --on-accent: #102333;
-  --hover: #ffdc84;
-  --focus: #9fcaff;
-  --danger: #ffb0a8;
-  --shadow: 0 14px 42px #0003;
-  --scroll-thumb: #717580;
-  --scroll-track: #202126;
-  --scroll-hover: #a7adbb;
-}
-body,
-:root[data-theme="dark"] body {
+body {
   background: var(--canvas);
   color: var(--ink);
 }
-*,
-:root[data-theme="dark"] * {
+* {
   scrollbar-color: var(--scroll-thumb) var(--scroll-track);
   scrollbar-width: thin;
 }
-*::-webkit-scrollbar-track,
-:root[data-theme="dark"] *::-webkit-scrollbar-track {
+*::-webkit-scrollbar-track {
   background: var(--scroll-track);
 }
-*::-webkit-scrollbar-thumb,
-:root[data-theme="dark"] *::-webkit-scrollbar-thumb {
+*::-webkit-scrollbar-thumb {
   background: var(--scroll-thumb);
   border-color: var(--scroll-track);
 }
-*::-webkit-scrollbar-thumb:hover,
-:root[data-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+*::-webkit-scrollbar-thumb:hover {
   background: var(--scroll-hover);
 }
 *::-webkit-scrollbar-thumb:active {
@@ -73,14 +51,12 @@ a {
   color: var(--accent);
   text-underline-offset: 4px;
 }
-button,
-:root[data-theme="dark"] button {
+button {
   background: var(--accent);
   color: var(--on-accent);
   border-radius: 7px;
 }
-button:hover:not(:disabled),
-:root[data-theme="dark"] button:hover:not(:disabled) {
+button:hover:not(:disabled) {
   background: var(--hover);
   color: var(--on-accent);
 }
@@ -89,9 +65,7 @@ button:disabled {
   transform: none;
 }
 input,
-select,
-:root[data-theme="dark"] input,
-:root[data-theme="dark"] select {
+select {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line);
@@ -99,25 +73,20 @@ select,
 textarea {
   resize: none;
 }
-.button-secondary,
-:root[data-theme="dark"] .button-secondary {
+.button-secondary {
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
   box-shadow: none;
 }
-.button-secondary:hover:not(:disabled),
-:root[data-theme="dark"] .button-secondary:hover:not(:disabled) {
+.button-secondary:hover:not(:disabled) {
   background: var(--surface-soft);
   color: var(--ink);
   border-color: var(--muted);
 }
 .eyebrow,
 .lede,
-.status-line,
-:root[data-theme="dark"] .eyebrow,
-:root[data-theme="dark"] .lede,
-:root[data-theme="dark"] .status-line {
+.status-line {
   color: var(--muted);
 }
 .sr-only {
@@ -133,17 +102,14 @@ textarea {
 }
 /* Entry and lobby share the same paper-and-felt surfaces. */
 .entry-panel,
-.lobby-window,
-:root[data-theme="dark"] .entry-panel,
-:root[data-theme="dark"] .lobby-window {
+.lobby-window {
   background: var(--surface);
   border-color: var(--line);
   box-shadow: var(--shadow);
 }
 .entry-primary,
 .lobby-actions button:first-child,
-.lobby-actions button:nth-child(3),
-:root[data-theme="dark"] .entry-primary {
+.lobby-actions button:nth-child(3) {
   background: var(--accent);
   color: var(--on-accent);
   border: 0;
@@ -195,17 +161,13 @@ textarea {
 .lobby-head h1 {
   font-size: clamp(1.8rem, 3vw, 2.5rem);
 }
-.lobby-main > .theme-toggle {
-  justify-self: start;
-}
 .lobby-status-strip {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
   padding: 0.7rem 0;
   border-block: 1px solid var(--line);
 }
-.lobby-status-strip span,
-:root[data-theme="dark"] .lobby-status-strip span {
+.lobby-status-strip span {
   padding: 0.35rem 0.75rem;
   background: none;
   border: 0;
@@ -214,8 +176,7 @@ textarea {
 .lobby-status-strip span + span {
   border-left: 1px solid var(--line);
 }
-.lobby-status-strip strong,
-:root[data-theme="dark"] .lobby-status-strip strong {
+.lobby-status-strip strong {
   color: var(--ink);
 }
 .lobby-settings {
@@ -225,8 +186,7 @@ textarea {
 .lobby-settings .checkbox-row {
   padding-bottom: 0.6rem;
 }
-.lobby-window .panel-block,
-:root[data-theme="dark"] .lobby-window .panel-block {
+.lobby-window .panel-block {
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -282,8 +242,7 @@ textarea {
   background: #101c19a6;
   backdrop-filter: blur(4px);
 }
-.rules-dialog,
-:root[data-theme="dark"] .rules-dialog {
+.rules-dialog {
   width: 100%;
   max-height: none;
   background: var(--surface);
@@ -295,24 +254,20 @@ textarea {
 .dialog-head {
   gap: 1rem;
 }
-.create-mode-card,
-:root[data-theme="dark"] .create-mode-card {
+.create-mode-card {
   background: var(--surface-soft);
   color: var(--ink);
   border: 1px solid var(--line);
   box-shadow: none;
   text-align: left;
 }
-.create-mode-card:hover:not(:disabled),
-:root[data-theme="dark"] .create-mode-card:hover:not(:disabled) {
+.create-mode-card:hover:not(:disabled) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--accent);
 }
 .create-mode-card span,
-.create-mode-card small,
-:root[data-theme="dark"] .create-mode-card span,
-:root[data-theme="dark"] .create-mode-card small {
+.create-mode-card small {
   color: var(--muted);
 }
 .reported-message {
@@ -326,8 +281,7 @@ textarea {
   max-width: 1840px;
   padding: 1rem 1.25rem;
 }
-.top-bar,
-:root[data-theme="dark"] .top-bar {
+.top-bar {
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--line);
@@ -351,8 +305,7 @@ textarea {
   width: 100%;
   max-width: calc(100svh - 130px);
 }
-.board-shell,
-:root[data-theme="dark"] .board-shell {
+.board-shell {
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: var(--shadow);
@@ -376,15 +329,13 @@ textarea {
   fill: #fff9e7;
   stroke: #092639;
 }
-.panel-block,
-:root[data-theme="dark"] .panel-block {
+.panel-block {
   background: transparent;
   border: 0;
   padding: 0.6rem 0;
   box-shadow: none;
 }
-.player-row,
-:root[data-theme="dark"] .player-row {
+.player-row {
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--line);
@@ -392,19 +343,15 @@ textarea {
   color: var(--ink);
   padding: 0.75rem 0.4rem;
 }
-.player-row small,
-:root[data-theme="dark"] .player-row small {
+.player-row small {
   color: var(--muted);
 }
-.player-row--active,
-:root[data-theme="dark"] .player-row--active {
+.player-row--active {
   background: var(--surface-soft);
   border-radius: 6px;
 }
 .turn-panel,
-.turn-banner,
-:root[data-theme="dark"] .turn-panel,
-:root[data-theme="dark"] .turn-banner {
+.turn-banner {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -428,8 +375,7 @@ textarea {
 .chat-content[hidden] {
   display: none;
 }
-.chat-log,
-:root[data-theme="dark"] .chat-log {
+.chat-log {
   min-height: 140px;
   max-height: 32svh;
   background: var(--surface);
@@ -438,21 +384,17 @@ textarea {
   margin-top: 0.65rem;
   padding: 0.75rem;
 }
-.chat-message,
-:root[data-theme="dark"] .chat-message {
+.chat-message {
   color: var(--ink);
 }
 .chat-message--system,
-.empty-chat,
-:root[data-theme="dark"] .chat-message--system {
+.empty-chat {
   color: var(--muted);
 }
-.chat-message--reportable,
-:root[data-theme="dark"] .chat-message--reportable {
+.chat-message--reportable {
   background: transparent;
 }
-.chat-message--reportable:hover:not(:disabled),
-:root[data-theme="dark"] .chat-message--reportable:hover:not(:disabled) {
+.chat-message--reportable:hover:not(:disabled) {
   background: var(--surface-soft);
   color: var(--ink);
 }
@@ -467,15 +409,13 @@ textarea {
   background: var(--surface-soft);
   border-left: 3px solid var(--accent);
 }
-.cookie-notice,
-:root[data-theme="dark"] .cookie-notice {
+.cookie-notice {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line);
   box-shadow: var(--shadow);
 }
-.cookie-notice p,
-:root[data-theme="dark"] .cookie-notice p {
+.cookie-notice p {
   color: var(--muted);
 }
 /* Administration uses readable rows, not a dashboard of cards. */
@@ -920,8 +860,7 @@ textarea {
 .lobby-stage {
   padding-block: 1.25rem;
 }
-.name-random-button,
-:root[data-theme="dark"] .name-random-button {
+.name-random-button {
   display: grid;
   place-items: center;
   background: var(--surface);
@@ -932,8 +871,7 @@ textarea {
 .name-random-button:hover:not(:disabled) {
   background: var(--surface-soft);
 }
-.dice-face,
-:root[data-theme="dark"] .dice-face {
+.dice-face {
   background: var(--surface);
   color: var(--ink);
   border: 2px solid var(--line);
@@ -945,17 +883,14 @@ textarea {
 .dice-face::after {
   display: none;
 }
-.dice-pip,
-:root[data-theme="dark"] .dice-pip {
+.dice-pip {
   background: transparent;
   box-shadow: none;
 }
-.dice-pip--visible,
-:root[data-theme="dark"] .dice-pip--visible {
+.dice-pip--visible {
   background: var(--ink);
 }
-.dice-face--active,
-:root[data-theme="dark"] .dice-face--active {
+.dice-face--active {
   border-color: var(--accent);
 }
 .dice-placeholder {
@@ -995,8 +930,7 @@ textarea {
   display: grid;
   gap: 1rem;
 }
-.admin-controls .admin-section,
-:root[data-theme="dark"] .admin-controls .admin-section {
+.admin-controls .admin-section {
   padding: 1rem 0 0;
   background: none;
   border: 0;
@@ -1010,8 +944,7 @@ textarea {
 .admin-controls button:hover:not(:disabled) {
   background: var(--surface);
 }
-.admin-controls .admin-player-row,
-:root[data-theme="dark"] .admin-controls .admin-player-row {
+.admin-controls .admin-player-row {
   background: var(--surface-soft);
   color: var(--ink);
   border-color: var(--line);
@@ -1106,19 +1039,6 @@ textarea {
     padding-bottom: 1.5rem;
   }
 }
-
-.theme-toggle,
-:root[data-theme="dark"] .theme-toggle {
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  box-shadow: none;
-}
-.theme-toggle:hover:not(:disabled),
-:root[data-theme="dark"] .theme-toggle:hover:not(:disabled) {
-  background: var(--surface-soft);
-  color: var(--ink);
-}
 .lobby-main {
   gap: 0.7rem;
 }
@@ -1137,36 +1057,29 @@ textarea {
 }
 
 .dice-placeholder,
-:root[data-theme="dark"] .dice-placeholder,
-.dice-actions span,
-:root[data-theme="dark"] .dice-actions span {
+.dice-actions span {
   color: var(--muted);
 }
 .settings-dock__button,
-:root[data-theme="dark"] .settings-dock__button,
-.admin-dock__button,
-:root[data-theme="dark"] .admin-dock__button {
+.admin-dock__button {
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
   box-shadow: none;
 }
 .settings-dock__button:hover:not(:disabled),
-:root[data-theme="dark"] .settings-dock__button:hover:not(:disabled),
-.admin-dock__button:hover:not(:disabled),
-:root[data-theme="dark"] .admin-dock__button:hover:not(:disabled) {
+.admin-dock__button:hover:not(:disabled) {
   background: var(--surface-soft);
   color: var(--ink);
 }
-.board-dice-float,
-:root[data-theme="dark"] .board-dice-float {
+.board-dice-float {
   background: transparent;
   color: var(--ink);
 }
 
-.chat-form input, :root[data-theme="dark"] .chat-form input { background: var(--surface); color: var(--ink); border-color: var(--line); }
-.chat-form button, :root[data-theme="dark"] .chat-form button { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.chat-form button:hover:not(:disabled), :root[data-theme="dark"] .chat-form button:hover:not(:disabled) { background: var(--hover); color: var(--on-accent); }
+.chat-form input { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.chat-form button { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.chat-form button:hover:not(:disabled) { background: var(--hover); color: var(--on-accent); }
 @media (min-width: 900px) and (max-height: 850px) {
   .lobby-stage { padding-block: .75rem; }
   .lobby-window { padding: 1.25rem; }

@@ -1,5 +1,71 @@
 import { useState } from "react";
+import {
+  ArrowRightLeft,
+  Crown,
+  Dice6,
+  Flag,
+  Footprints,
+  Shield,
+  Swords,
+  X,
+} from "lucide-react";
 import { Modal } from "./Modal";
+
+const ludoRules = [
+  [
+    Dice6,
+    "Raus mit der Sechs",
+    "Ihr würfelt reihum im Uhrzeigersinn. Mit einer 6 darfst du eine Figur starten oder eine andere ziehen. Danach würfelst du erneut, auch wenn kein Zug möglich war.",
+  ],
+  [
+    Footprints,
+    "Auf der Laufbahn",
+    "Überspringen ist erlaubt. Auf einer eigenen Figur darfst du nicht landen. Ist dein Startfeld besetzt und warten noch Figuren, ziehe die eigene Startfigur so bald wie möglich weiter.",
+  ],
+  [
+    Swords,
+    "Figuren schlagen",
+    "Landest du auf einer fremden Figur, muss sie zurück in die Basis. Bei aktiviertem Schlagzwang musst du einen möglichen Schlagzug wählen.",
+  ],
+  [
+    Flag,
+    "Ab ins Ziel",
+    "Ziehe mit der genauen Augenzahl in die farbige Zielreihe. Wer zuerst alle vier Figuren ins Ziel bringt, gewinnt.",
+  ],
+] as const;
+const chessRules = [
+  [
+    Crown,
+    "Ziel und Spielbeginn",
+    "Weiß beginnt. Setze den gegnerischen König schachmatt. Dein eigener König darf nach keinem Zug im Schach stehen.",
+  ],
+  [
+    ArrowRightLeft,
+    "So ziehen die Figuren",
+    "Der König geht ein Feld. Der Turm zieht gerade, der Läufer diagonal und die Dame beides. Der Springer zieht zwei Felder in eine Richtung und eins quer. Nur er darf andere Figuren überspringen.",
+  ],
+  [
+    Footprints,
+    "Bauern und Umwandlung",
+    "Bauern ziehen ein Feld vorwärts, vom Start aus auch zwei. Sie schlagen schräg vorwärts. Auf der letzten Reihe wählst du Dame, Turm, Läufer oder Springer.",
+  ],
+  [
+    Shield,
+    "Rochade",
+    "Ziehe den König zwei Felder zum Turm. Beide müssen ungezogen sein und der Weg frei. Der König darf weder im Schach stehen noch ein bedrohtes Feld überqueren oder betreten.",
+  ],
+  [
+    Swords,
+    "En passant",
+    "Zieht ein gegnerischer Bauer zwei Felder neben deinen Bauern, darfst du ihn direkt im nächsten Zug so schlagen, als wäre er nur ein Feld vorgerückt.",
+  ],
+  [
+    Flag,
+    "Matt oder Remis",
+    "Ohne legalen Zug im Schach verlierst du. Ohne Schach ist es Patt. Auch bei dreifacher Stellung, unzureichendem Material oder 50 Zügen je Seite ohne Bauernzug oder Schlag endet das Spiel hier automatisch remis.",
+  ],
+] as const;
+
 export function RulesDialog({
   onClose,
   overview = false,
@@ -12,23 +78,24 @@ export function RulesDialog({
   const [isChess, setChess] = useState(chess);
   return (
     <Modal label="Spielregeln" onClose={onClose}>
-      <section className="rules-dialog">
-        <div className="dialog-head">
+      <section className="guide">
+        <header>
           <div>
-            <p className="eyebrow">Brettspielzimmer</p>
+            <p className="eyebrow">
+              {isChess ? "Schach" : "Mensch ärgere dich nicht"}
+            </p>
             <h2>Spielregeln</h2>
           </div>
-          <button type="button" className="button-secondary" onClick={onClose}>
-            Schließen
+          <button aria-label="Schließen" onClick={onClose}>
+            <X />
           </button>
-        </div>
+        </header>
         {overview && (
           <div className="rule-tabs">
             {["Mensch ärgere dich nicht", "Schach"].map((label, i) => (
               <button
                 key={label}
                 aria-pressed={isChess === Boolean(i)}
-                className={isChess !== Boolean(i) ? "button-secondary" : ""}
                 onClick={() => setChess(Boolean(i))}
               >
                 {label}
@@ -36,73 +103,22 @@ export function RulesDialog({
             ))}
           </div>
         )}
-        {isChess ? (
-          <ul className="rules-list">
-            <li>
-              Weiß beginnt. Wähle eine Figur und dann ein markiertes Zielfeld.
-              Ziel ist das Schachmatt.
+        <ol>
+          {(isChess ? chessRules : ludoRules).map(([Icon, title, body]) => (
+            <li key={title}>
+              <Icon aria-hidden="true" />
+              <div>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </div>
             </li>
-            <li>
-              Türme ziehen gerade, Läufer diagonal und die Dame in beide
-              Richtungen. Der König zieht ein Feld und darf dabei nie im Schach
-              stehen.
-            </li>
-            <li>
-              Springer ziehen zwei Felder in eine Richtung und eins quer dazu.
-              Sie dürfen über andere Figuren springen.
-            </li>
-            <li>
-              Bauern ziehen vorwärts, beim ersten Zug auch zwei Felder. Sie
-              schlagen diagonal. Nach einem gegnerischen Doppelschritt ist
-              direkt danach ein Schlag im Vorbeigehen möglich (en passant).
-            </li>
-            <li>
-              Auf der letzten Reihe wählst du eine Dame, einen Turm, einen
-              Läufer oder einen Springer.
-            </li>
-            <li>
-              Für die Rochade ziehst du den König zwei Felder zum Turm. Beide
-              müssen ungezogen und der Weg frei sein. Kein Königsfeld auf dem
-              Weg darf bedroht sein, auch das Startfeld nicht.
-            </li>
-            <li>
-              Ohne legalen Zug verlierst du im Schach, sonst ist es Patt. Auch
-              bei dreifacher Stellung, unzureichendem Material oder 50 Zügen je
-              Seite ohne Bauernzug oder Schlag endet die Partie hier automatisch
-              remis.
-            </li>
-          </ul>
-        ) : (
-          <ul className="rules-list">
-            <li>Alle Spieler ziehen reihum im Uhrzeigersinn.</li>
-            <li>
-              Eine Sechs erlaubt das Raussetzen aus dem Start oder einen anderen
-              gültigen Zug.
-            </li>
-            <li>
-              Steht eine eigene Figur auf dem Anfangsfeld und weitere Figuren
-              sind noch im Start, muss sie so bald wie möglich weiterziehen.
-            </li>
-            <li>Eigene und fremde Figuren dürfen übersprungen werden.</li>
-            <li>Auf eigenen Figuren darf nicht gelandet werden.</li>
-            <li>
-              Eine gegnerische Figur auf dem Zielfeld wird geschlagen. Mit
-              aktivem Schlagzwang muss ein Schlagzug genommen werden.
-            </li>
-            <li>
-              Zielfelder brauchen die genaue Augenzahl. Wer alle vier Figuren im
-              Ziel hat, gewinnt.
-            </li>
-            <li>
-              Wer keine Figur auf der Laufbahn hat, darf bei passenden
-              Zielfeldern bis zu drei Mal auf eine Sechs würfeln.
-            </li>
-            <li>
-              Nach jeder Sechs gibt es einen weiteren Wurf, auch wenn kein Zug
-              möglich war.
-            </li>
-          </ul>
-        )}
+          ))}
+        </ol>
+        <footer>
+          {isChess
+            ? "Tippe auf eine Figur. Punkte zeigen freie Ziele, rote Ringe markieren Schlagzüge."
+            : "Keine Figur auf der Laufbahn? Sind die Zielfelder von hinten lückenlos belegt oder noch leer, hast du bis zu drei Würfe für eine 6."}
+        </footer>
       </section>
     </Modal>
   );

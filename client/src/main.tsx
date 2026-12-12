@@ -6,11 +6,12 @@ import "@fontsource-variable/nunito/wght.css";
 import "@fontsource-variable/baloo-2/wght.css";
 import "./styles.css";
 import "./design.css";
+import "@fontsource/lilita-one/latin-400.css";
+import "./table.css";
+import "./match.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     {location.pathname === "/login" || location.pathname === "/admin" ? <AdminPage /> : <App />}
   </StrictMode>,
 );
-import "@fontsource/lilita-one/latin-400.css";
-import "./table.css";

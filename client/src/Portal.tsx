@@ -1,16 +1,12 @@
-import { ArrowRight, BookOpen, Moon, Sun } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 export type GameId = "mensch" | "schach";
 
 export function Portal({
-  dark,
-  onToggle,
   onRules,
   onSelect,
   children,
 }: {
-  dark: boolean;
-  onToggle: () => void;
   onRules: () => void;
   onSelect: (id: GameId) => void;
   children: ReactNode;
@@ -37,9 +33,6 @@ export function Portal({
         <nav aria-label="Spielmenü">
           <button onClick={onRules}>
             <BookOpen size={19} /> Spielregeln
-          </button>
-          <button onClick={onToggle} aria-label="Darstellung wechseln">
-            {dark ? <Sun size={20} /> : <Moon size={20} />}
           </button>
         </nav>
       </section>

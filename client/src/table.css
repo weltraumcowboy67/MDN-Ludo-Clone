@@ -27,9 +27,6 @@
   z-index: -1;
   background: url(./table.webp) center/100% 100%;
 }
-:root[data-theme="dark"] .tabletop:before {
-  filter: brightness(0.7) saturate(0.87);
-}
 .tabletop header {
   text-align: center;
   position: absolute;
@@ -127,10 +124,6 @@
 }
 :root .tabletop nav button:hover:not(:disabled) {
   color: var(--gold);
-}
-.tabletop nav button + button {
-  border: 1px solid #fff4d693;
-  border-radius: 50%;
 }
 :root .felt .cookie-notice,
 :root .entry-shell .cookie-notice {
@@ -322,15 +315,6 @@
   .lobby-head > div:first-child,
   .entry-head > div:first-child {
     flex: 1;
-  }
-  .lobby-head .theme-toggle,
-  .entry-head .theme-toggle {
-    width: 44px;
-    padding: 0.4rem;
-  }
-  .lobby-head .theme-toggle span,
-  .entry-head .theme-toggle span {
-    display: none;
   }
   .lobby-window--solo .lobby-settings {
     display: grid;

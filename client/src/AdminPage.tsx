@@ -45,13 +45,6 @@ export function AdminPage() {
   } | null>(null);
   const [filter, setFilter] = useState("pending");
   const [page, setPage] = useState(0);
-  const [dark, setDark] = useState(
-    () => localStorage.getItem("mensch:theme") === "dark",
-  );
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    localStorage.setItem("mensch:theme", dark ? "dark" : "light");
-  }, [dark]);
   useEffect(() => {
     document.title = "Verwaltung · MDN Ludo";
     void fetch("/api/admin/session")
@@ -144,9 +137,6 @@ export function AdminPage() {
         <a href="/">
           <ArrowLeft size={18} /> Zum Spiel
         </a>
-        <button className="button-secondary" onClick={() => setDark(!dark)}>
-          {dark ? "Hell" : "Dunkel"}
-        </button>
       </header>
       <div className="admin-title">
         <Shield size={28} />

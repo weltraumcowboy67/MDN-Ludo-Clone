@@ -1,3 +1,4 @@
+import {Seat, Clock, hint, PlayLog} from "./PlayFeedback";
 import { Portal, type GameId } from "./Portal";
 import { RulesDialog } from "./RulesDialog";
 import { createRandomPlayerName } from "./playerNames";
@@ -6,7 +7,7 @@ import { Invitation } from "./Invitation";
 import { readInvitation } from "./invitations";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, Dispatch, FormEvent, MutableRefObject, SetStateAction } from "react";
-import { ArrowLeft, BookOpen, Dice5, Dices, LogOut, Moon, Send, Settings, Shield, Sun, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Dice5, Dices, LogOut, Send, Settings, Shield, X } from "lucide-react";
 import {
   COLOR_META,
   DEFAULT_TURN_TIME_LIMIT_MS,
@@ -22,7 +23,6 @@ import { musicAssets, soundAssets } from "./assets";
 import { Client, type Room } from "@colyseus/sdk";
 
 import { Board, type CaptureMarker, type PieceMoveAnimation } from "./Board";
-import { getPieceAssetForColor, useTintedPieceAssets } from "./pieceTint";
 
 const ChessGame = lazy(() => import("./chess/ChessGame"));
 
@@ -31,7 +31,6 @@ type GameRoom = Room<unknown, GameStateSnapshot>;
 const DEFAULT_NAME = "Spieler";
 const ACTIVE_ROOM_KEY = "mensch:active-room";
 const LAST_ROOM_KEY = "mensch:last-room";
-const THEME_STORAGE_KEY = "mensch:theme";
 const PLAYER_PREFS_STORAGE_KEY = "mensch:player-prefs:v2";
 const COOKIE_CONSENT_KEY = "mensch_cookie_ok";
 const PLAYER_NAME_COOKIE_KEY = "mensch_player_name";
@@ -44,7 +43,6 @@ const DICE_PIPS: Record<number, number[]> = {
   5: [1, 3, 5, 7, 9],
   6: [1, 3, 4, 6, 7, 9],
 };
-const EMPTY_PLAYERS: PlayerState[] = [];
 let sharedMusicAudio: HTMLAudioElement | null = null;
 
 interface SavedRoomSession {
@@ -52,7 +50,6 @@ interface SavedRoomSession {
   reconnectToken: string;
 }
 
-type ThemeMode = "light" | "dark";
 
 type ClickSoundPreset = "classic" | "soft" | "arcade" | "wood";
 type UiSoundName = "confirm" | "error" | "toggle" | "start" | "roll" | "move" | "capture" | "win" | "lose" | "turn" | "step";
@@ -133,7 +130,6 @@ export function App() {
   const [toastTone, setToastTone] = useState<"error" | "success">("error");
   const [busy, setBusy] = useState(false);
   const [savedRoom, setSavedRoom] = useState<SavedRoomSession | null>(() => getSavedRoomSession());
-  const [themeMode, setThemeMode] = useState<ThemeMode>(() => getSavedThemeMode());
   const [playerPreferences, setPlayerPreferences] = useState<PlayerPreferences>(() => getSavedPlayerPreferences());
   const [selectedGameId, setSelectedGameId] = useState<GameId | null>(() => getAutoJoinTarget().id ? "mensch" : null);
   const [createModeOpen, setCreateModeOpen] = useState(false);
@@ -143,7 +139,6 @@ export function App() {
   const [moveAnimation, setMoveAnimation] = useState<PieceMoveAnimation | null>(null);
   const [captureMarkers, setCaptureMarkers] = useState<CaptureMarker[]>([]);
   const previousStateRef = useRef<GameStateSnapshot | null>(null);
-  useTintedPieceAssets(state?.players ?? EMPTY_PLAYERS);
 
   const me = useMemo(
     () => state?.players.find((player) => player.id === room?.sessionId),
@@ -155,9 +150,6 @@ export function App() {
   const canRoll = Boolean(isMyTurn && state && !state.diceRolled);
   const startBlocker = state ? getStartBlocker(state) : "";
   const playSound = (sound: UiSoundName) => playUiSound(sound, playerPreferences);
-  const toggleTheme = () => {
-    setThemeMode((current) => (current === "dark" ? "light" : "dark"));
-  };
 
   const selectPortalGame = (game: GameId) => {
     setSelectedGameId(game);
@@ -200,10 +192,6 @@ export function App() {
     if (target.id) void joinRoomByCode(target.id, target.spectator);
   }, []);
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = themeMode;
-    localStorage.setItem(THEME_STORAGE_KEY, themeMode);
-  }, [themeMode]);
 
   useEffect(() => {
     if (!state) {
@@ -593,12 +581,12 @@ export function App() {
   if (!room || !state) {
     if (selectedGameId === "schach") {
       return <Suspense fallback={<p role="status">Schach wird geladen …</p>}>
-        <ChessGame onBack={returnToPortal} theme={<ThemeToggle themeMode={themeMode} onToggle={toggleTheme} />} />
+        <ChessGame onBack={returnToPortal} />
       </Suspense>;
     }
     if (!selectedGameId) {
       return (
-        <Portal dark={themeMode === "dark"} onToggle={toggleTheme} onRules={() => setRulesOpen(true)} onSelect={selectPortalGame}>
+        <Portal onRules={() => setRulesOpen(true)} onSelect={selectPortalGame}>
           {errorMessage && <div role="status" className={`toast toast--${toastTone}`}>{errorMessage}</div>}
           {!cookieConsentAccepted && <CookieNotice onAccept={acceptCookies} />}
           {rulesOpen && <RulesDialog overview onClose={() => setRulesOpen(false)} />}
@@ -626,7 +614,6 @@ export function App() {
                 <h1>Mensch ärgere dich nicht</h1>
                 <p className="lede">Spiele gegen drei Bots oder lade Freunde in deinen Raum ein.</p>
               </div>
-              <ThemeToggle themeMode={themeMode} onToggle={toggleTheme} />
             </div>
 
           <div className="form-grid form-grid--entry">
@@ -730,8 +717,6 @@ export function App() {
           adminUnlocked={adminUnlocked}
           adminTargetPlayerId={adminTargetPlayerId}
           onAdminTargetPlayer={setAdminTargetPlayerId}
-          themeMode={themeMode}
-          onToggleTheme={toggleTheme}
           onRules={() => setRulesOpen(true)}
           onLeave={leaveRoom}
         />
@@ -761,15 +746,12 @@ export function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell match">
       <section className="top-bar">
-        <div>
-          <p className="eyebrow">{state.status === "paused" ? "Partie pausiert" : "Partie läuft"}</p>
-          <h1>Mensch ärgere dich nicht</h1>
-        </div>
+        <h1><Dice5 aria-hidden="true"/>Mensch ärgere dich nicht</h1>
         <div className="top-actions">
+          <GameSettingsDock preferences={playerPreferences} onPreferencesChange={setPlayerPreferences} />
           {state.gameMode !== "singleplayer" ? <RoomCodeBadge roomId={state.roomId} /> : null}
-          <ThemeToggle themeMode={themeMode} onToggle={toggleTheme} />
           <button type="button" className="button-secondary" onClick={() => setRulesOpen(true)}>
             <BookOpen className="button-icon" />
             Regeln
@@ -800,6 +782,7 @@ export function App() {
         <div className="playfield">
           <Board
             state={state}
+            disabled={!isMyTurn}
             selectedPieceId={selectedPieceId}
             onSelectPiece={movePiece}
             dragToMove={playerPreferences.dragToMove}
@@ -807,6 +790,7 @@ export function App() {
             captureMarkers={captureMarkers}
           />
           <BoardActionDock
+            drag={playerPreferences.dragToMove}
             state={state}
             meId={room.sessionId}
             canRoll={canRoll}
@@ -824,6 +808,7 @@ export function App() {
             onRoll={rollDice}
             onRematch={requestRematch}
           />
+          <PlayLog event={state.lastEvent} />
           {state.gameMode !== "singleplayer" && <ChatPanel
             state={state}
             chatText={chatText}
@@ -834,10 +819,6 @@ export function App() {
         </aside>
       </section>
 
-      <GameSettingsDock
-        preferences={playerPreferences}
-        onPreferencesChange={setPlayerPreferences}
-      />
       {adminUnlocked ? (
         <AdminDock
           room={room}
@@ -1011,8 +992,6 @@ interface LobbyStageProps {
   adminUnlocked: boolean;
   adminTargetPlayerId: string;
   onAdminTargetPlayer: (playerId: string) => void;
-  themeMode: ThemeMode;
-  onToggleTheme: () => void;
   onRules: () => void;
   onLeave: () => void;
 }
@@ -1036,8 +1015,6 @@ function LobbyStage({
   adminUnlocked,
   adminTargetPlayerId,
   onAdminTargetPlayer,
-  themeMode,
-  onToggleTheme,
   onRules,
   onLeave,
 }: LobbyStageProps) {
@@ -1064,7 +1041,6 @@ function LobbyStage({
                 <p className="eyebrow">Lobby</p>
                 <h1>{state.gameMode === "singleplayer" ? "Deine Runde" : "Warten auf Spieler"}</h1>
               </div>
-              <ThemeToggle themeMode={themeMode} onToggle={onToggleTheme} />
               {state.gameMode !== "singleplayer" ? (
                 <Invitation roomId={state.roomId}/>
               ) : null}
@@ -1206,13 +1182,6 @@ function TurnPanel({ state, meId, canRoll, dragToMove, onRoll, onRematch }: Turn
         "--turn-soft": getPlayerSoftColor(activePlayer),
       } as CSSProperties
     : undefined;
-  const moveHint = dragToMove
-    ? "Figur auf das markierte Feld ziehen."
-    : "Figur anklicken. Der Zug wird direkt ausgeführt.";
-  const sixMoveHint = dragToMove
-    ? "Sechs gewürfelt: Ziehe eine markierte Figur auf ihr Ziel."
-    : "Sechs gewürfelt: Wähle eine markierte Figur.";
-
   if (state.status === "finished") {
     return (
       <section className="panel-block">
@@ -1226,31 +1195,22 @@ function TurnPanel({ state, meId, canRoll, dragToMove, onRoll, onRematch }: Turn
 
   return (
     <section className="panel-block turn-panel" style={turnStyle}>
-      <p className="eyebrow">{state.status === "paused" ? "Pausiert" : isMyTurn ? "Dein Zug" : "Am Zug"}</p>
-      <h2>{activePlayer?.name || "Warten"}</h2>
-      <div className="dice-row">
-        <DiceFace value={state.diceValue} active={state.diceRolled} />
-        <div className="dice-actions">
-          <button type="button" disabled={!canRoll} onClick={onRoll}>
-            <Dices className="button-icon" />
-            {canRoll ? "Jetzt würfeln" : "Warten"}
-          </button>
-          <span>{state.diceRolled ? `Gewürfelt: ${state.diceValue}` : "Würfel bereit"}</span>
-        </div>
-      </div>
-      <p className="turn-hint" role="status">{state.status === "paused" ? "Die Partie wartet auf Fortsetzung." : isMyTurn ? (state.legalMoves.length ? (state.diceValue === 6 ? sixMoveHint : moveHint) : "Du kannst würfeln.") : `${activePlayer?.name || "Mitspieler"} spielt gerade.`}</p>
-
-
+      <h2>{state.status==="paused"?"Pausiert":isMyTurn?"Dein Zug":"Am Zug"}<Clock deadline={state.turnDeadlineAt}/></h2>
+      <DiceFace value={state.diceValue} active={state.diceRolled}/>
+      {canRoll ? <button type="button" onClick={onRoll}>Würfeln</button> : <strong>{isMyTurn && state.legalMoves.length?"Figur wählen":activePlayer?.name}</strong>}
+      <p className="turn-hint" role="status">{hint(state,meId,dragToMove)}</p>
     </section>
   );
 }
 
 function BoardActionDock({
+  drag,
   state,
   meId,
   canRoll,
   onRoll,
 }: {
+  drag: boolean;
   state: GameStateSnapshot;
   meId: string;
   canRoll: boolean;
@@ -1268,6 +1228,7 @@ function BoardActionDock({
   } as CSSProperties;
 
   return (
+    <>
     <div className={`board-dice-float ${isMyTurn ? "board-dice-float--mine" : ""}`} style={style}>
       <DiceFace value={state.diceValue} active={state.diceRolled} />
       {isMyTurn ? (
@@ -1278,61 +1239,25 @@ function BoardActionDock({
       ) : (
         <span>{activePlayer.name}</span>
       )}
+      <Clock deadline={state.turnDeadlineAt}/>
     </div>
+    {isMyTurn && <small className="mobile-hint" role="status">{hint(state,meId,drag)}</small>}
+    </>
   );
 }
 
 function DiceFace({ value, active }: { value: number; active: boolean }) {
-  const [displayValue, setDisplayValue] = useState(value);
-  const [rolling, setRolling] = useState(false);
-  const previousValueRef = useRef(value);
-
-  useEffect(() => {
-    if (!active || !value) {
-      setRolling(false);
-      setDisplayValue(value);
-      previousValueRef.current = value;
-      return;
-    }
-
-    if (previousValueRef.current === value) {
-      setDisplayValue(value);
-      return;
-    }
-
-    previousValueRef.current = value;
-    setRolling(true);
-
-    const frames = [1, 5, 2, 6, 3, 4, value];
-    let frameIndex = 0;
-    const intervalId = window.setInterval(() => {
-      setDisplayValue(frames[frameIndex % frames.length]);
-      frameIndex += 1;
-    }, 55);
-    const timeoutId = window.setTimeout(() => {
-      window.clearInterval(intervalId);
-      setDisplayValue(value);
-      setRolling(false);
-    }, 440);
-
-    return () => {
-      window.clearInterval(intervalId);
-      window.clearTimeout(timeoutId);
-    };
-  }, [active, value]);
-
-  const shownValue = rolling ? displayValue : value;
-  const pips = DICE_PIPS[shownValue] || [];
+  const pips = DICE_PIPS[value] || [];
 
   return (
     <div className={`dice-face ${active ? "dice-face--active" : ""}`} aria-label={value ? `Würfel ${value}` : "Nicht gewürfelt"}>
-      {shownValue ? (
+      {value ? (
         Array.from({ length: 9 }, (_, index) => {
           const position = index + 1;
           return <span key={position} className={pips.includes(position) ? "dice-pip dice-pip--visible" : "dice-pip"} />;
         })
       ) : (
-        <span className="dice-placeholder">?</span>
+        <Dices className="dice-placeholder" aria-hidden="true" />
       )}
     </div>
   );
@@ -1837,15 +1762,6 @@ function RadioIcon() {
   );
 }
 
-function ThemeToggle({ themeMode, onToggle }: { themeMode: ThemeMode; onToggle: () => void }) {
-  return (
-    <button className="theme-toggle button-secondary" onClick={onToggle} type="button" aria-label="Darstellung wechseln">
-      {themeMode === "dark" ? <Sun className="button-icon" /> : <Moon className="button-icon" />}
-      <span>{themeMode === "dark" ? "Hell" : "Dunkel"}</span>
-    </button>
-  );
-}
-
 interface PlayersPanelProps {
   state: GameStateSnapshot;
   meId: string;
@@ -1897,6 +1813,7 @@ function PlayersPanel({
                 }
               }}
             >
+              {state.status !== "lobby" ? <Seat state={state} player={player} color={getPlayerVisualColor(player)} mine={player.id===meId} active={active}/> : <>
               <span className="color-dot" style={{ background: getPlayerVisualColor(player) }} />
               <span>
                 {player.name}
@@ -1904,6 +1821,7 @@ function PlayersPanel({
                 {player.id === hostId ? " · Host" : ""}
               </span>
               <small>{state.gameMode === "singleplayer" && state.status === "lobby" && !player.isBot ? "Spieler" : getPlayerStatus(player.ready, player.connected, player.isBot, active)}</small>
+              </>}
               {canKick ? (
                 <button
                   className="tiny-button"
@@ -2270,9 +2188,7 @@ function getPlayerSoftColor(player: PlayerState): string {
   return mixHex(getPlayerVisualColor(player), "#ffffff", 0.78);
 }
 
-function getPieceAssetForPlayer(player: PlayerState): string {
-  return getPieceAssetForColor(player.color, getPlayerVisualColor(player));
-}
+
 
 function normalizeHexColor(value: unknown, fallback: string): string {
   const color = String(value || "").trim();
@@ -2376,9 +2292,6 @@ function shouldForgetSavedRoom(message: string): boolean {
   return normalized.includes("gespeicherte") || normalized.includes("not found") || normalized.includes("nicht gefunden");
 }
 
-function getSavedThemeMode(): ThemeMode {
-  return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
-}
 
 function normalizeGameMode(value: unknown): GameMode {
   return value === "singleplayer" || value === "party" ? value : "multiplayer";
