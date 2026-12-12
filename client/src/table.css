@@ -1,0 +1,368 @@
+.felt,
+.app-shell.entry-shell,
+.chess-room,
+.app-shell--lobby {
+  background: radial-gradient(ellipse at center, #006057, #003d37 75%, #002e2b);
+  min-height: 100svh;
+}
+.felt {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  overflow: hidden;
+}
+.tabletop {
+  width: min(100vw, max(850px, 165svh));
+  aspect-ratio: 3/2;
+  max-height: max(510px, 100svh);
+  position: relative;
+  container-type: inline-size;
+  color: var(--paper);
+  isolation: isolate;
+}
+.tabletop:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(./table.webp) center/100% 100%;
+}
+:root[data-theme="dark"] .tabletop:before {
+  filter: brightness(0.7) saturate(0.87);
+}
+.tabletop header {
+  text-align: center;
+  position: absolute;
+  top: 3%;
+  width: 100%;
+  text-shadow: 0 0.35cqw var(--navy);
+}
+.tabletop header p {
+  font-size: 1.13cqw;
+  letter-spacing: 0.28em;
+  font-weight: 1000;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.tabletop h1 {
+  font: 400 7.3cqw/1 var(--print);
+  letter-spacing: -0.025em;
+  color: var(--paper);
+  text-shadow: 0 0.48cqw var(--navy);
+  transform: rotate(-2deg);
+  margin-top: 0.55cqw;
+}
+.tabletop em {
+  font-style: normal;
+  color: var(--gold);
+}
+:root .tabletop button,
+:root .tabletop button:hover:not(:disabled) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  transform: none;
+  box-shadow: none;
+}
+.tabletop .pick {
+  position: absolute;
+  top: 23%;
+  width: 48%;
+  left: 2%;
+  height: 64%;
+  outline-offset: -3px;
+}
+.tabletop .pick.second {
+  left: 50%;
+}
+.pick span {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  background: #c83920;
+  color: #fff4d6;
+  font: 400 2.45cqw/1.1 var(--print);
+  padding: 1.05cqw 2cqw;
+  border: 0.25cqw solid var(--navy);
+  border-radius: 1cqw;
+  box-shadow:
+    0 0.44cqw var(--navy),
+    inset 0 0 0 0.19cqw #fff4d6;
+  transform: rotate(-3deg);
+  transition: transform 0.19s;
+}
+.pick.second span {
+  transform: rotate(3deg);
+  background: var(--gold);
+  color: var(--navy);
+  min-width: 21cqw;
+}
+.pick svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 3;
+}
+.pick:is(:hover, :focus-visible) span {
+  transform: translateY(-0.5cqw) scale(1.07);
+}
+.tabletop nav {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+:root .tabletop nav button {
+  font: 800 clamp(14px, 1.35cqw, 22px) var(--font-body);
+  min-width: 42px;
+}
+:root .tabletop nav button:hover:not(:disabled) {
+  color: var(--gold);
+}
+.tabletop nav button + button {
+  border: 1px solid #fff4d693;
+  border-radius: 50%;
+}
+:root .felt .cookie-notice,
+:root .entry-shell .cookie-notice {
+  position: static;
+  width: auto;
+  display: flex;
+  margin: 0 12px 10px;
+  gap: 12px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+:root .felt .cookie-notice p,
+:root .entry-shell .cookie-notice p {
+  color: #ffefcf;
+  font-size: 13px;
+  font-weight: 600;
+}
+:root .cookie-notice button {
+  color: var(--gold);
+  text-decoration: underline;
+  background: none;
+  padding: 0;
+  min-height: 36px;
+}
+.felt:has(.cookie-notice) .tabletop {
+  width: min(100vw, max(850px, calc(165svh - 80px)));
+  max-height: max(510px, calc(100svh - 48px));
+}
+@media (min-aspect-ratio: 17/10) {
+  .tabletop:before {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 5% 95%,
+      transparent
+    );
+  }
+}
+@media (max-width: 680px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  .felt .tabletop,
+  .felt:has(.cookie-notice) .tabletop {
+    width: min(100vw, max(365px, 50svh));
+    max-height: none;
+    aspect-ratio: 1/2;
+  }
+  .tabletop:before {
+    background-image: url(./mobile.webp);
+  }
+  .tabletop header {
+    top: 7%;
+  }
+  .tabletop header p {
+    font-size: 2.6cqw;
+  }
+  .tabletop h1 {
+    font-size: 11.5cqw;
+    margin-top: 1.5cqw;
+    text-shadow: 0 1cqw var(--navy);
+  }
+  .tabletop .pick,
+  .tabletop .pick.second {
+    left: 5%;
+    top: 23%;
+    width: 90%;
+    height: 32%;
+  }
+  .tabletop .pick.second {
+    top: 58%;
+  }
+  .pick span {
+    font-size: 5.7cqw;
+    padding: 2.6cqw 4cqw;
+    border-width: 0.6cqw;
+    border-radius: 2cqw;
+    gap: 2cqw;
+    box-shadow:
+      0 1cqw var(--navy),
+      inset 0 0 0 0.45cqw var(--paper);
+  }
+  .pick.second span {
+    min-width: 49cqw;
+  }
+  .tabletop nav {
+    bottom: 1.8%;
+  }
+}
+.rule-tabs {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+:root .entry-panel--game,
+:root .lobby-window,
+:root .rules-dialog,
+:root .chess-panel {
+  border: 3px solid var(--navy);
+  border-radius: 20px;
+  box-shadow: 0 7px var(--navy);
+  background: var(--surface);
+  color: var(--ink);
+}
+.entry-shell {
+  padding-top: 78px;
+  align-content: center;
+  gap: 1rem;
+}
+.ludo-print {
+  align-self: stretch;
+  background: url(./mobile.webp) center 19%/118% auto;
+}
+.entry-head h1,
+.lobby-head h1,
+.top-bar h1,
+.chess-panel h1,
+.dialog-head h2 {
+  font-family: var(--print);
+  font-weight: 400;
+}
+.entry-panel .entry-head h1 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+}
+:root .entry-primary,
+:root :is(.lobby-actions) .print-action,
+:root .print-action {
+  background: var(--gold);
+  border: 2px solid var(--navy);
+  box-shadow: 0 3px var(--navy);
+  color: var(--navy);
+  font-size: 1.1rem;
+}
+:root .entry-shell .entry-back-icon {
+  background: var(--paper);
+  color: var(--navy);
+  border-radius: 50%;
+  border: 2px solid var(--navy);
+  box-shadow: 0 3px var(--navy);
+}
+:root .app-shell--lobby .lobby-stage {
+  background: none;
+}
+:root .board-shell {
+  border: 3px solid var(--navy);
+  box-shadow: 0 5px var(--navy);
+}
+:root .top-bar {
+  border-bottom: 2px solid var(--ink);
+}
+:root .players-rail .panel-block,
+:root .game-layout .chat-panel {
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+}
+@media (max-width: 960px) {
+  .ludo-print {
+    display: none;
+  }
+  .entry-panel.entry-panel--game {
+    grid-template-columns: 1fr;
+    max-width: 580px;
+  }
+}
+:root .lobby-actions .button-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+:root .lobby-actions .button-secondary:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+@media (max-width: 680px) {
+  .lobby-main .lobby-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lobby-main .lobby-actions .print-action {
+    grid-column: 1/-1;
+  }
+  .lobby-main .lobby-head,
+  .entry-panel .entry-head {
+    display: flex;
+    flex-direction: row;
+    align-items: start;
+    flex-wrap: wrap;
+  }
+  .lobby-head > div:first-child,
+  .entry-head > div:first-child {
+    flex: 1;
+  }
+  .lobby-head .theme-toggle,
+  .entry-head .theme-toggle {
+    width: 44px;
+    padding: 0.4rem;
+  }
+  .lobby-head .theme-toggle span,
+  .entry-head .theme-toggle span {
+    display: none;
+  }
+  .lobby-window--solo .lobby-settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .lobby-window--solo .status-line {
+    display: none;
+  }
+  .lobby-window--solo .lobby-main {
+    gap: 0.5rem;
+  }
+  .lobby-window--solo .lobby-status-strip {
+    padding: 0.25rem 0;
+  }
+}
+
+:root .entry-join > span {
+  color: var(--muted);
+}
+:root .game-board .center-goal {
+  fill: var(--navy);
+}
+:root .board-shell {
+  background: #e8a34c;
+}
+:root .turn-panel {
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+@media (min-width: 961px) {
+  .players-rail h2,
+  .turn-panel h2 {
+    padding-inline: 0.5rem;
+  }
+}

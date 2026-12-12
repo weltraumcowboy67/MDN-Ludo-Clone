@@ -12,3 +12,5 @@ createRoot(document.getElementById("root")!).render(
     {location.pathname === "/login" || location.pathname === "/admin" ? <AdminPage /> : <App />}
   </StrictMode>,
 );
+import "@fontsource/lilita-one/latin-400.css";
+import "./table.css";

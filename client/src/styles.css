@@ -65,15 +65,7 @@ body {
   margin: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 94%), rgb(234 242 236 / 90%) 54%, rgb(249 250 240 / 92%)),
-    #f3f7f1;
-}
-
-:root[data-theme="dark"] body {
-  background:
-    linear-gradient(135deg, rgb(6 9 7 / 88%), rgb(15 22 17 / 80)),
-    url("../../assets/ChatGPT Image 13. Apr. 2026, 17_44_56.png") center / cover fixed;
+  background: var(--canvas);
 }
 
 button,
@@ -162,246 +154,6 @@ h2 {
   display: grid;
   place-items: center;
   padding: clamp(0.75rem, 3vw, 2rem);
-}
-
-.portal-shell {
-  min-height: 100svh;
-  overflow: auto;
-  padding: clamp(0.85rem, 2.5vw, 1.8rem);
-}
-
-.portal-stage {
-  display: grid;
-  width: min(1180px, 100%);
-  min-height: calc(100svh - clamp(1.7rem, 5vw, 3.6rem));
-  margin: 0 auto;
-  gap: clamp(0.9rem, 2vw, 1.25rem);
-  align-content: start;
-}
-
-.portal-topbar,
-.portal-section__head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.portal-feature {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(320px, 1fr);
-  min-height: min(46svh, 430px);
-  overflow: hidden;
-  border: 1px solid #c6d1c4;
-  border-radius: 8px;
-  background:
-    linear-gradient(115deg, #ffffff 0 42%, rgb(239 246 239 / 82%) 42% 100%);
-  box-shadow: 0 18px 54px rgb(41 58 45 / 12%);
-  animation: panel-in 360ms ease-out both;
-}
-
-.portal-feature__copy {
-  display: grid;
-  gap: 0.85rem;
-  align-content: center;
-  padding: clamp(1rem, 4vw, 2rem);
-}
-
-.portal-feature__copy h2 {
-  max-width: 10ch;
-  font-size: clamp(2.35rem, 7vw, 5.25rem);
-  line-height: 0.9;
-}
-
-.portal-feature__button {
-  justify-self: start;
-  min-width: 190px;
-}
-
-.portal-memory {
-  color: #58645a;
-  font-weight: 900;
-}
-
-.portal-feature__media {
-  position: relative;
-  display: grid;
-  min-height: 320px;
-  place-items: center;
-  overflow: hidden;
-  background:
-    conic-gradient(from 38deg at 54% 50%, rgb(217 47 47 / 16%), rgb(35 87 217 / 15%), rgb(32 163 91 / 16%), rgb(247 210 58 / 20%), rgb(217 47 47 / 16%)),
-    linear-gradient(145deg, #fdfefa, #e6f0e5);
-}
-
-.portal-feature__media img:first-child {
-  width: min(72%, 430px);
-  aspect-ratio: 1 / 1;
-  object-fit: contain;
-  border: 2px solid #202124;
-  border-radius: 8px;
-  background: #fffdf4;
-  box-shadow: 0 24px 58px rgb(32 33 36 / 18%);
-  transform: rotate(-3deg);
-  animation: board-float 4600ms ease-in-out infinite;
-}
-
-.portal-piece-row {
-  position: absolute;
-  right: clamp(0.8rem, 3vw, 1.35rem);
-  bottom: clamp(0.75rem, 3vw, 1.2rem);
-  display: flex;
-  gap: 0.28rem;
-}
-
-.portal-piece-row img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  filter: drop-shadow(0 9px 10px rgb(0 0 0 / 20%));
-  animation: piece-bob 1900ms ease-in-out infinite;
-}
-
-.portal-piece-row img:nth-child(2) {
-  animation-delay: 100ms;
-}
-
-.portal-piece-row img:nth-child(3) {
-  animation-delay: 200ms;
-}
-
-.portal-piece-row img:nth-child(4) {
-  animation-delay: 300ms;
-}
-
-.portal-categories {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.1rem;
-}
-
-.portal-categories span {
-  flex: 0 0 auto;
-  border: 1px solid #c6d1c4;
-  border-radius: 8px;
-  padding: 0.52rem 0.72rem;
-  color: #3f4a41;
-  background: rgb(255 255 255 / 86%);
-  font-family: var(--font-display);
-  font-weight: 800;
-}
-
-.portal-section {
-  display: grid;
-  gap: 0.8rem;
-  padding-bottom: 5rem;
-}
-
-.portal-section__head p {
-  color: #667064;
-  font-weight: 900;
-}
-
-.game-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(150px, 1fr));
-  gap: 0.75rem;
-}
-
-.game-tile {
-  display: grid;
-  min-height: 218px;
-  overflow: hidden;
-  border: 1px solid #cbd7c8;
-  border-radius: 8px;
-  padding: 0;
-  color: #202124;
-  text-align: left;
-  background: rgb(255 255 255 / 92%);
-  box-shadow: 0 10px 26px rgb(41 58 45 / 10%);
-  transition:
-    transform 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.game-tile:hover:not(:disabled) {
-  color: #202124;
-  border-color: #202124;
-  background: #ffffff;
-  box-shadow: 0 18px 38px rgb(41 58 45 / 16%);
-  transform: translateY(-3px);
-}
-
-.game-tile__image {
-  display: grid;
-  min-height: 128px;
-  place-items: center;
-  background:
-    linear-gradient(135deg, rgb(247 210 58 / 22%), rgb(32 163 91 / 14%)),
-    #f7faf4;
-}
-
-.game-tile__image img {
-  width: min(78%, 132px);
-  aspect-ratio: 1 / 1;
-  object-fit: contain;
-  transform: rotate(-4deg);
-}
-
-.game-tile__placeholder-art {
-  display: grid;
-  grid-template-columns: repeat(3, 30px);
-  min-height: 128px;
-  justify-content: center;
-  align-content: center;
-  gap: 0.45rem;
-  background:
-    linear-gradient(135deg, rgb(35 87 217 / 12%), rgb(217 47 47 / 10%)),
-    #f8faf7;
-}
-
-.game-tile__placeholder-art span {
-  display: block;
-  width: 30px;
-  height: 30px;
-  border: 2px solid #202124;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: inset 0 -5px 0 rgb(32 33 36 / 10%);
-}
-
-.game-tile__body {
-  display: grid;
-  min-height: 90px;
-  gap: 0.16rem;
-  align-content: start;
-  padding: 0.72rem;
-}
-
-.game-tile__status {
-  color: #667064;
-  font-size: 0.7rem;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
-.game-tile strong {
-  color: #202124;
-  font-size: 1rem;
-  line-height: 1.08;
-}
-
-.game-tile small {
-  color: #58645a;
-  font-size: 0.76rem;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-.game-tile--placeholder {
-  opacity: 0.86;
 }
 
 .cookie-notice {
@@ -537,57 +289,6 @@ h2 {
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.8;
-}
-
-.entry-visual {
-  position: relative;
-  display: grid;
-  min-height: 430px;
-  place-items: center;
-  align-self: stretch;
-  overflow: hidden;
-  background:
-    conic-gradient(from 35deg at 50% 48%, rgb(217 47 47 / 13%), rgb(35 87 217 / 12%), rgb(32 163 91 / 14%), rgb(247 210 58 / 18%), rgb(217 47 47 / 13%)),
-    linear-gradient(145deg, #fbfdf9, #e8f0e5);
-}
-
-.entry-visual > img {
-  width: min(86%, 420px);
-  aspect-ratio: 1 / 1;
-  object-fit: contain;
-  border: 2px solid #202124;
-  border-radius: 8px;
-  box-shadow: 0 28px 70px rgb(32 33 36 / 24%);
-  transform: rotate(-4deg);
-  animation: board-float 4200ms ease-in-out infinite;
-}
-
-.entry-piece-cloud {
-  position: absolute;
-  inset: auto 0 1rem 0;
-  display: flex;
-  justify-content: center;
-  gap: 0.35rem;
-}
-
-.entry-piece-cloud img {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-  filter: drop-shadow(0 9px 10px rgb(0 0 0 / 24%));
-  animation: piece-bob 1800ms ease-in-out infinite;
-}
-
-.entry-piece-cloud img:nth-child(2) {
-  animation-delay: 120ms;
-}
-
-.entry-piece-cloud img:nth-child(3) {
-  animation-delay: 240ms;
-}
-
-.entry-piece-cloud img:nth-child(4) {
-  animation-delay: 360ms;
 }
 
 .lede {
@@ -2585,12 +2286,6 @@ h2 {
   box-shadow: 0 18px 60px rgb(0 0 0 / 30%);
 }
 
-:root[data-theme="dark"] .entry-visual {
-  background:
-    linear-gradient(135deg, rgb(20 26 22 / 18%), rgb(16 20 17 / 74%)),
-    url("../../assets/ChatGPT Image 13. Apr. 2026, 17_44_56.png") center / cover;
-}
-
 :root[data-theme="dark"] .entry-join {
   border-color: #303830;
 }
@@ -2966,70 +2661,14 @@ h2 {
   background: rgb(0 0 0 / 62%);
 }
 
-:root[data-theme="dark"] .portal-feature {
-  border-color: #374138;
-  background:
-    linear-gradient(115deg, rgb(23 29 24 / 94%) 0 42%, rgb(17 23 19 / 90%) 42% 100%);
-  box-shadow: 0 18px 60px rgb(0 0 0 / 34%);
-}
-
-:root[data-theme="dark"] .portal-feature__media {
-  background:
-    conic-gradient(from 38deg at 54% 50%, rgb(217 47 47 / 20%), rgb(35 87 217 / 18%), rgb(32 163 91 / 18%), rgb(247 210 58 / 18%), rgb(217 47 47 / 20%)),
-    linear-gradient(145deg, #121713, #050706);
-}
-
-:root[data-theme="dark"] .portal-feature__media img:first-child {
-  border-color: #6c766d;
-  background: #f4edd3;
-  box-shadow: 0 24px 58px rgb(0 0 0 / 42%);
-}
-
-:root[data-theme="dark"] .portal-memory,
-:root[data-theme="dark"] .portal-section__head p,
-:root[data-theme="dark"] .game-tile small {
-  color: #a7b0a8;
-}
-
-:root[data-theme="dark"] .portal-categories span,
-:root[data-theme="dark"] .game-tile,
 :root[data-theme="dark"] .cookie-notice {
   border-color: #3a443b;
   color: #edf2ec;
   background: rgb(17 23 19 / 92%);
 }
 
-:root[data-theme="dark"] .game-tile:hover:not(:disabled) {
-  color: #edf2ec;
-  border-color: #edf2ec;
-  background: #202820;
-  box-shadow: 0 18px 38px rgb(0 0 0 / 34%);
-}
-
-:root[data-theme="dark"] .game-tile__image {
-  background:
-    linear-gradient(135deg, rgb(247 210 58 / 14%), rgb(32 163 91 / 12%)),
-    #111713;
-}
-
-:root[data-theme="dark"] .game-tile__placeholder-art {
-  background:
-    linear-gradient(135deg, rgb(35 87 217 / 14%), rgb(217 47 47 / 13%)),
-    #111713;
-}
-
-:root[data-theme="dark"] .game-tile__placeholder-art span {
-  border-color: #edf2ec;
-  background: #202820;
-}
-
-:root[data-theme="dark"] .game-tile__status,
 :root[data-theme="dark"] .cookie-notice p {
   color: #b1bcb2;
-}
-
-:root[data-theme="dark"] .game-tile strong {
-  color: #edf2ec;
 }
 
 @media (max-width: 980px) {
@@ -3075,34 +2714,8 @@ h2 {
     grid-template-columns: 1fr;
   }
 
-  .portal-feature {
-    grid-template-columns: 1fr;
-  }
-
-  .portal-feature__media {
-    min-height: 260px;
-    order: -1;
-  }
-
-  .portal-feature__media img:first-child {
-    width: min(56%, 300px);
-  }
-
-  .game-grid {
-    grid-template-columns: repeat(3, minmax(150px, 1fr));
-  }
-
   .entry-panel--game {
     grid-template-columns: 1fr;
-  }
-
-  .entry-visual {
-    min-height: 260px;
-    order: -1;
-  }
-
-  .entry-visual > img {
-    width: min(62%, 300px);
   }
 }
 
@@ -3164,51 +2777,14 @@ h2 {
     width: 100%;
   }
 
-  .portal-shell {
-    padding: 0.75rem;
-  }
-
-  .portal-topbar,
-  .portal-section__head,
   .cookie-notice {
     align-items: stretch;
     grid-template-columns: 1fr;
   }
 
-  .portal-topbar,
-  .portal-section__head {
-    display: grid;
-  }
-
-  .portal-feature__copy h2 {
-    font-size: 2.45rem;
-  }
-
-  .portal-feature__button {
-    width: 100%;
-  }
-
-  .portal-piece-row img {
-    width: 40px;
-    height: 40px;
-  }
-
-  .game-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .create-mode-grid,
   .color-palette__grid {
     grid-template-columns: 1fr;
-  }
-
-  .game-tile {
-    min-height: 200px;
-  }
-
-  .game-tile__image,
-  .game-tile__placeholder-art {
-    min-height: 112px;
   }
 
   .cookie-notice {

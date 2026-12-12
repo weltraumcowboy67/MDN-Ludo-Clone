@@ -1,0 +1,197 @@
+.chess-room {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+.chess-wrap {
+  width: min(100%, 1080px, calc(100svh + 205px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 1.5rem;
+  align-items: start;
+}
+.chess-wrap header {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+}
+:root .chess-wrap header button {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  background: none;
+  color: var(--paper);
+  border: none;
+  padding: 0.25rem;
+  box-shadow: none;
+}
+.chess-wrap header button:first-child {
+  margin-right: auto;
+}
+.chess-wrap svg:not(.chess-board svg) {
+  width: 20px;
+  height: 20px;
+}
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  aspect-ratio: 1;
+  border: clamp(5px, 1vw, 12px) solid #553322;
+  outline: 3px solid var(--navy);
+  box-shadow: 0 10px var(--navy);
+  border-radius: 8px;
+  overflow: hidden;
+}
+:root .chess-board button,
+:root .chess-board button:hover:not(:disabled) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-height: 0;
+  border-radius: 0;
+  background: var(--cell);
+  transform: none;
+  color: var(--navy);
+  outline-offset: -4px;
+}
+.chess-board .cream {
+  --cell: #ffe6ad;
+}
+.chess-board .brown {
+  --cell: #be7238;
+}
+.chess-board button svg {
+  position: absolute;
+  width: 89%;
+  height: 89%;
+  filter: drop-shadow(0 2px 0 #301e142b);
+}
+.chess-board small {
+  position: absolute;
+  top: 1%;
+  left: 3%;
+  font: 800 clamp(9px, 1vw, 14px) var(--font-body);
+}
+.chess-board .file {
+  inset: auto 3% 0 auto;
+}
+.chess-board .recent {
+  box-shadow: inset 0 0 0 90px #ffda0070;
+}
+.chess-board button[aria-pressed="true"] {
+  --cell: #ffbf26;
+}
+.chess-board .target:after {
+  content: "";
+  position: absolute;
+  width: 28%;
+  aspect-ratio: 1;
+  background: #004937b3;
+  border-radius: 50%;
+}
+.chess-board .target:has(svg):after {
+  width: 88%;
+  background: none;
+  border: 4px solid #00614b;
+}
+.chess-board .check {
+  --cell: #ee5331;
+}
+.chess-board button:hover {
+  outline: 3px solid #003e38;
+}
+.chess-panel {
+  display: grid;
+  padding: 1.3rem;
+  gap: 1rem;
+  min-width: 0;
+}
+.chess-panel h1 {
+  font-size: 2.7rem;
+}
+.chess-panel h2 {
+  color: var(--accent);
+  font-size: 1.55rem;
+}
+.chess-panel p {
+  color: var(--muted);
+  font-weight: 700;
+}
+.tools {
+  display: flex;
+  gap: 0.6rem;
+}
+.tools button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.5rem;
+}
+.notation {
+  border-top: 1px dashed var(--line);
+  padding-top: 0.7rem;
+}
+.notation ol {
+  max-height: clamp(58px, 100svh - 585px, 180px);
+  overflow: auto;
+  padding: 0;
+  margin: 0.35rem 0 0;
+}
+.notation li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.2rem 0.4rem;
+}
+.notation li:nth-child(odd) {
+  background: var(--surface-soft);
+}
+.notation li b {
+  flex: 1;
+}
+@media (max-width: 780px), (max-height: 580px) and (max-width: 900px) {
+  .chess-room {
+    padding: 10px;
+    display: block;
+  }
+  .chess-wrap {
+    max-width: 540px;
+    margin: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .chess-panel {
+    padding: 0.8rem;
+    gap: 0.65rem;
+  }
+  .chess-panel h1 {
+    font-size: 1.8rem;
+  }
+  .chess-panel h2 {
+    grid-row: 1;
+  }
+  .chess-panel h1,
+  .chess-wrap .theme-toggle span {
+    display: none;
+  }
+  .chess-wrap header {
+    gap: 0.35rem;
+  }
+  .chess-wrap header button {
+    font-size: 0.92rem;
+  }
+}
+.chess-board svg,
+.chess-board small {
+  pointer-events: none;
+}
+.chess-board button[draggable="true"] {
+  cursor: grab;
+}
+.chess-board button:focus-visible {
+  outline: 4px solid #0064da;
+}

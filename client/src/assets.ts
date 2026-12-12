@@ -1,11 +1,9 @@
 import bluePiece from "../../assets/Blauer Spielstein auf weißem Hintergrund.svg";
 import yellowPiece from "../../assets/Gelbes Spielstein auf weißem Hintergrund.svg";
 import greenPiece from "../../assets/Grüner Schachfigur mit glänzender Oberfläche.svg";
-import boardImage from "../../assets/Mensch ärgere dich nicht Spielbrett.svg";
 import redPiece from "../../assets/Roter Spielstein auf weißem Hintergrund.svg";
 import type { PlayerColor } from "../../shared/src/types";
 
-export const boardAsset = boardImage;
 
 // Audio is optional. Empty sources are never passed to the media player.
 const silentAudio = "";

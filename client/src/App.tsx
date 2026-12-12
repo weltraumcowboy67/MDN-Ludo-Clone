@@ -1,8 +1,10 @@
+import { Portal, type GameId } from "./Portal";
+import { RulesDialog } from "./RulesDialog";
 import { createRandomPlayerName } from "./playerNames";
 import { Modal } from "./Modal";
 import { Invitation } from "./Invitation";
 import { readInvitation } from "./invitations";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, Dispatch, FormEvent, MutableRefObject, SetStateAction } from "react";
 import { ArrowLeft, BookOpen, Dice5, Dices, LogOut, Moon, Send, Settings, Shield, Sun, X } from "lucide-react";
 import {
@@ -16,11 +18,13 @@ import {
   getPlayerColorsForMode,
 } from "../../shared/src/constants";
 import type { ChatMessage, GameMode, GameStateSnapshot, PlayerColor, PlayerState } from "../../shared/src/types";
-import { boardAsset, musicAssets, pieceAssets, soundAssets } from "./assets";
+import { musicAssets, soundAssets } from "./assets";
 import { Client, type Room } from "@colyseus/sdk";
 
 import { Board, type CaptureMarker, type PieceMoveAnimation } from "./Board";
 import { getPieceAssetForColor, useTintedPieceAssets } from "./pieceTint";
+
+const ChessGame = lazy(() => import("./chess/ChessGame"));
 
 type GameRoom = Room<unknown, GameStateSnapshot>;
 
@@ -49,7 +53,7 @@ interface SavedRoomSession {
 }
 
 type ThemeMode = "light" | "dark";
-type PortalGameId = "mensch";
+
 type ClickSoundPreset = "classic" | "soft" | "arcade" | "wood";
 type UiSoundName = "confirm" | "error" | "toggle" | "start" | "roll" | "move" | "capture" | "win" | "lose" | "turn" | "step";
 type AdminDiceBias = "normal" | "high" | "six";
@@ -62,68 +66,17 @@ interface CreateModeOption {
   locked?: boolean;
 }
 
-interface PortalGame {
-  id: PortalGameId;
-  title: string;
-  eyebrow: string;
-  description: string;
-  status: string;
-  players: string;
-  image: string;
-}
-
-interface PlaceholderGame {
-  title: string;
-  description: string;
-  status: string;
-}
-
-const PORTAL_GAMES: PortalGame[] = [
-  {
-    id: "mensch",
-    title: "Mensch ärgere dich nicht",
-    eyebrow: "Classic Multiplayer",
-    description: "Raum erstellen, Code teilen und mit Freunden oder Computern spielen.",
-    status: "Jetzt spielbar",
-    players: "2-8 Spieler",
-    image: boardAsset,
-  },
-];
-
-const PLACEHOLDER_GAMES: PlaceholderGame[] = [
-  {
-    title: "Mühle",
-    description: "Klassischer Zweikampf mit neun Steinen.",
-    status: "Demnächst",
-  },
-  {
-    title: "Dame",
-    description: "Kurze Runden, klare Züge, viel Taktik.",
-    status: "Demnächst",
-  },
-  {
-    title: "Vier gewinnt",
-    description: "Schneller Stapelspaß für zwei.",
-    status: "Demnächst",
-  },
-  {
-    title: "Backgammon",
-    description: "Würfelglück und Laufduell am Brett.",
-    status: "Demnächst",
-  },
-];
-
 const CREATE_MODE_OPTIONS: CreateModeOption[] = [
   {
     id: "singleplayer",
-    title: "Singleplayer",
-    detail: "Du gegen Computer.",
+    title: "Gegen den Computer",
+    detail: "Spiele alleine.",
     note: "Startet mit 3 Bots.",
   },
   {
     id: "multiplayer",
-    title: "Multiplayer",
-    detail: "Classic-Runde.",
+    title: "Mit Freunden",
+    detail: "Online mit Raumcode.",
     note: "Bis 4 Spieler.",
   },
   {
@@ -182,7 +135,7 @@ export function App() {
   const [savedRoom, setSavedRoom] = useState<SavedRoomSession | null>(() => getSavedRoomSession());
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => getSavedThemeMode());
   const [playerPreferences, setPlayerPreferences] = useState<PlayerPreferences>(() => getSavedPlayerPreferences());
-  const [selectedGameId, setSelectedGameId] = useState<PortalGameId | null>(() => getAutoJoinTarget().id ? PORTAL_GAMES[0].id : null);
+  const [selectedGameId, setSelectedGameId] = useState<GameId | null>(() => getAutoJoinTarget().id ? "mensch" : null);
   const [createModeOpen, setCreateModeOpen] = useState(false);
   const [adminUnlocked, setAdminUnlocked] = useState(false);
   const [adminTargetPlayerId, setAdminTargetPlayerId] = useState("");
@@ -202,13 +155,12 @@ export function App() {
   const canRoll = Boolean(isMyTurn && state && !state.diceRolled);
   const startBlocker = state ? getStartBlocker(state) : "";
   const playSound = (sound: UiSoundName) => playUiSound(sound, playerPreferences);
-  const selectedPortalGame = selectedGameId ? getPortalGame(selectedGameId) : null;
   const toggleTheme = () => {
     setThemeMode((current) => (current === "dark" ? "light" : "dark"));
   };
 
-  const selectPortalGame = (game: PortalGame) => {
-    setSelectedGameId(game.id);
+  const selectPortalGame = (game: GameId) => {
+    setSelectedGameId(game);
     playSound("toggle");
   };
 
@@ -379,7 +331,7 @@ export function App() {
     currentRoomRef.current = joinedRoom;
     previousRoom?.leave();
     sessionStorage.setItem(ACTIVE_ROOM_KEY, joinedRoom.roomId);
-    setSelectedGameId(PORTAL_GAMES[0].id);
+    setSelectedGameId("mensch");
     joinedRoom.reconnection.enabled = false;
     setRoom(joinedRoom);
     setJoinCode(joinedRoom.roomId);
@@ -639,17 +591,18 @@ export function App() {
   }
 
   if (!room || !state) {
-    if (!selectedPortalGame) {
+    if (selectedGameId === "schach") {
+      return <Suspense fallback={<p role="status">Schach wird geladen …</p>}>
+        <ChessGame onBack={returnToPortal} theme={<ThemeToggle themeMode={themeMode} onToggle={toggleTheme} />} />
+      </Suspense>;
+    }
+    if (!selectedGameId) {
       return (
-        <main className="app-shell portal-shell">
-          <PortalStage
-            themeMode={themeMode}
-            onToggleTheme={toggleTheme}
-            onSelectGame={selectPortalGame}
-          />
-          {errorMessage ? <div role="status" className={`toast toast--${toastTone}`}>{errorMessage}</div> : null}
-          {!cookieConsentAccepted ? <CookieNotice onAccept={acceptCookies} /> : null}
-        </main>
+        <Portal dark={themeMode === "dark"} onToggle={toggleTheme} onRules={() => setRulesOpen(true)} onSelect={selectPortalGame}>
+          {errorMessage && <div role="status" className={`toast toast--${toastTone}`}>{errorMessage}</div>}
+          {!cookieConsentAccepted && <CookieNotice onAccept={acceptCookies} />}
+          {rulesOpen && <RulesDialog overview onClose={() => setRulesOpen(false)} />}
+        </Portal>
       );
     }
 
@@ -669,9 +622,9 @@ export function App() {
           <div className="entry-content">
             <div className="entry-head">
               <div>
-                <p className="eyebrow">{selectedPortalGame.eyebrow}</p>
-                <h1>{selectedPortalGame.title}</h1>
-                <p className="lede">Zusammen an einem Brett. Erstelle eine Runde oder tritt deiner Einladung bei.</p>
+                <p className="eyebrow">Würfelspiel · 1–4 Spieler</p>
+                <h1>Mensch ärgere dich nicht</h1>
+                <p className="lede">Spiele gegen drei Bots oder lade Freunde in deinen Raum ein.</p>
               </div>
               <ThemeToggle themeMode={themeMode} onToggle={toggleTheme} />
             </div>
@@ -738,15 +691,7 @@ export function App() {
           ) : null}
           </div>
 
-          <div className="entry-visual" aria-hidden="true">
-            <img src={selectedPortalGame.image} alt="" />
-            <div className="entry-piece-cloud">
-              <img src={pieceAssets.red} alt="" />
-              <img src={pieceAssets.blue} alt="" />
-              <img src={pieceAssets.green} alt="" />
-              <img src={pieceAssets.yellow} alt="" />
-            </div>
-          </div>
+          <div className="ludo-print" aria-hidden="true" />
         </section>
 
         {errorMessage ? <div role="status" className={`toast toast--${toastTone}`}>{errorMessage}</div> : null}
@@ -918,56 +863,11 @@ export function App() {
   );
 }
 
-interface PortalStageProps {
-  themeMode: ThemeMode;
-  onToggleTheme: () => void;
-  onSelectGame: (game: PortalGame) => void;
-}
-
-function PortalStage({ themeMode, onToggleTheme, onSelectGame }: PortalStageProps) {
-  const featuredGame = PORTAL_GAMES[0];
-
-  return (
-    <section className="portal-stage">
-      <header className="portal-topbar">
-        <div>
-          <p className="eyebrow">Brettspielzimmer</p>
-          <h1>Was spielen wir?</h1>
-        </div>
-        <ThemeToggle themeMode={themeMode} onToggle={onToggleTheme} />
-      </header>
-
-      <section className="portal-feature" aria-labelledby="portal-feature-title">
-        <div className="portal-feature__copy">
-          <p className="eyebrow">Jetzt spielbar</p>
-          <h2 id="portal-feature-title">{featuredGame.title}</h2>
-          <p className="lede">{featuredGame.description}</p>
-          <button type="button" className="entry-primary portal-feature__button" onClick={() => onSelectGame(featuredGame)}>
-            Spiel öffnen
-          </button>
-        </div>
-        <div className="portal-feature__media" aria-hidden="true">
-          <img src={featuredGame.image} alt="" />
-          <div className="portal-piece-row">
-            <img src={pieceAssets.red} alt="" />
-            <img src={pieceAssets.blue} alt="" />
-            <img src={pieceAssets.green} alt="" />
-            <img src={pieceAssets.yellow} alt="" />
-          </div>
-        </div>
-      </section>
-
-
-    </section>
-  );
-}
-
 function CookieNotice({ onAccept }: { onAccept: () => void }) {
   return (
     <aside className="cookie-notice" aria-label="Cookie-Hinweis">
       <div>
-        <strong>Deine Runde bleibt bei dir</strong>
-        <p>Name, Darstellung und dein Zugang zur letzten Partie werden nur in diesem Browser gespeichert.</p>
+        <p>Dieser Browser speichert Name, Einstellungen und Spielstand.</p>
       </div>
       <button type="button" onClick={onAccept}>Verstanden</button>
     </aside>
@@ -1243,10 +1143,10 @@ function LobbyStage({
 
             <div className="lobby-actions">
               {state.gameMode !== "singleplayer" && <button type="button" onClick={onReady}>{me?.ready ? "Bereit zurücknehmen" : "Bereit"}</button>}
-              <button type="button" className="button-secondary" disabled={!canAddBot} onClick={onAddBot}>
+              {isHost && canAddBot && <button type="button" className="button-secondary" onClick={onAddBot}>
                 Computer hinzufügen
-              </button>
-              <button type="button" disabled={!isHost || Boolean(startBlocker)} onClick={onStartGame}>
+              </button>}
+              <button className="print-action" type="button" disabled={!isHost || Boolean(startBlocker)} onClick={onStartGame}>
                 Spiel starten
               </button>
               <button type="button" className="button-secondary" onClick={onRules}>
@@ -2160,35 +2060,6 @@ function ChatReportDialog({ message, word, onWordChange, onSubmit, onClose }: Ch
   );
 }
 
-function RulesDialog({ onClose }: { onClose: () => void }) {
-  return (
-    <Modal label="Spielregeln" onClose={onClose}>
-      <section className="rules-dialog">
-        <div className="dialog-head">
-          <div>
-            <p className="eyebrow">Classic</p>
-            <h2>Regeln</h2>
-          </div>
-          <button type="button" className="button-secondary" onClick={onClose}>
-            Schließen
-          </button>
-        </div>
-        <ul className="rules-list">
-          <li>Alle Spieler ziehen reihum im Uhrzeigersinn.</li>
-          <li>Eine Sechs erlaubt das Raussetzen aus dem Start oder einen anderen gültigen Zug.</li>
-          <li>Steht eine eigene Figur auf dem Anfangsfeld und weitere Figuren sind noch im Start, muss sie so bald wie möglich weiterziehen.</li>
-          <li>Eigene und fremde Figuren dürfen übersprungen werden.</li>
-          <li>Auf eigenen Figuren darf nicht gelandet werden.</li>
-          <li>Eine gegnerische Figur auf dem Zielfeld wird geschlagen. Mit aktivem Schlagzwang muss ein Schlagzug genommen werden.</li>
-          <li>Zielfelder brauchen die genaue Augenzahl. Wer alle vier Figuren im Ziel hat, gewinnt.</li>
-          <li>Wer keine Figur auf der Laufbahn hat, darf bei passenden Zielfeldern bis zu drei Mal auf eine Sechs würfeln.</li>
-          <li>Nach jeder Sechs gibt es einen weiteren Wurf, auch wenn kein Zug möglich war.</li>
-        </ul>
-      </section>
-    </Modal>
-  );
-}
-
 function normalizeState(rawState: unknown): GameStateSnapshot {
   const value = typeof (rawState as { toJSON?: () => unknown })?.toJSON === "function"
     ? (rawState as { toJSON: () => unknown }).toJSON()
@@ -2507,10 +2378,6 @@ function shouldForgetSavedRoom(message: string): boolean {
 
 function getSavedThemeMode(): ThemeMode {
   return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
-}
-
-function getPortalGame(id: PortalGameId): PortalGame | null {
-  return PORTAL_GAMES.find((game) => game.id === id) || null;
 }
 
 function normalizeGameMode(value: unknown): GameMode {

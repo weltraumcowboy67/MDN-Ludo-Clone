@@ -1,8 +1,12 @@
-# MDN Ludo Clone
+# Brettspielzimmer · Ludo und Schach
 
 [![Tests und Build](https://github.com/weltraumcowboy67/MDN-Ludo-Clone/actions/workflows/ci.yml/badge.svg)](https://github.com/weltraumcowboy67/MDN-Ludo-Clone/actions/workflows/ci.yml) [![MIT-Lizenz](https://img.shields.io/badge/Lizenz-MIT-315e49)](licence) [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.12-315e49)](package.json)
 
-Lokales Browser-Spiel nach dem Prinzip von „Mensch ärgere dich nicht“: React und Vite im Frontend, Colyseus und Express als Spielserver, gemeinsame TypeScript-Regeln. Spielen gegen Bots oder mit Freunden per Einladungslink. Kein Spielerkonto und keine Cloud-Datenbank nötig. Optionaler Adminzugang nur auf dem eigenen Rechner.
+Wähle auf dem illustrierten Spieltisch ein Brett. Beide Spiele laufen ohne Spielerkonto. Die Verwaltung ist optional und nur lokal verfügbar.
+
+- **Mensch ärgere dich nicht** kannst du gegen Bots oder online mit Freunden per Einladungslink spielen. Colyseus und Express verwalten die Räume.
+- **Schach** spielst du zu zweit am selben Gerät oder als Weiß gegen einen einfachen Computergegner. Klicke oder tippe Figur und Ziel an. Mit der Maus kannst du ziehen, mit den Pfeiltasten den Fokus verschieben und mit Eingabe auswählen. Für die Rochade ziehst du den König zwei Felder. Bei der Bauernumwandlung wählst du die neue Figur im Dialog.
+- Die letzte Schachpartie bleibt in diesem Browser gespeichert. Öffne Schach erneut, um weiterzuspielen. Im Computermodus nimmt „Zurück“ auch die Antwort des Computers zurück. Der Moduswechsel ersetzt die aktuelle Partie nach Bestätigung. Online-Räume gibt es nur für Ludo.
 
 ## Schnellstart
 
@@ -85,7 +89,9 @@ npm run build
 npm audit
 ```
 
-- `client/src/App.tsx`: Spielauswahl, Lobby, Spielsteuerung, Chat, Einstellungen und Verbindung.
+- `client/src/Portal.tsx`, `table.css`, `RulesDialog.tsx` für Spielauswahl und Regeln.
+- `client/src/chess/` für Schachbrett, Zugverlauf, lokale Speicherung und Computerzüge.
+- `client/src/App.tsx`: Lobby, Spielsteuerung, Chat, Einstellungen und Verbindung.
 - `client/src/Board.tsx`, `client/src/styles.css`, `client/src/design.css`: Brett, Figuren und responsive Darstellung.
 - `client/src/assets.ts`: lokale Bild- und optionale Audioquellen.
 - `client/vite.config.ts`: Entwicklungsserver und WebSocket-Proxy.

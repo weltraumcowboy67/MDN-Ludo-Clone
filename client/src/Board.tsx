@@ -370,7 +370,18 @@ function CenterGarden() {
 }
 
 function ClassicCenter() {
-  return <polygon className="center-goal" points="550,470 630,550 550,630 470,550" />;
+  return (
+    <g aria-hidden="true" pointerEvents="none">
+      <polygon transform="translate(550 550) scale(.8) translate(-550 -550)" className="center-goal" points="550,470 630,550 550,630 470,550" />
+      <path fill="#ffbf26" d="M550 491 L562 538 L609 550 L562 562 L550 609 L538 562 L491 550 L538 538 Z" />
+      {[0, 90, 180, 270].map(angle => (
+        <g key={angle} transform={`rotate(${angle} 550 550) translate(350 350) scale(.72)`} fill="#dca02a">
+          <path d="M0 -46 Q6 -6 38 0 Q6 6 0 46 Q-6 6 -38 0 Q-6 -6 0 -46" />
+          <path d="M-44 12 l5 16 16 5 -16 5 -5 16 -5 -16 -16 -5 16 -5 Z" />
+        </g>
+      ))}
+    </g>
+  );
 }
 
 function BaseYard({ state, color }: { state: GameStateSnapshot; color: PlayerColor }) {
@@ -391,8 +402,8 @@ function BaseYard({ state, color }: { state: GameStateSnapshot; color: PlayerCol
         y={y}
         width={width}
         height={height}
-        rx="8"
-        fill={visual.soft}
+        rx="56"
+        fill={visual.hex}
         stroke={visual.hex}
       />
       {points.map((point, index) => (

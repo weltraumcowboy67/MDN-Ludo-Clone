@@ -1,15 +1,19 @@
 /* Canonical surface tokens. Seat colors remain domain colors from shared/constants. */
 :root {
-  --canvas: #f3f1eb;
-  --surface: #fffefa;
-  --surface-soft: #eaece6;
-  --ink: #25362f;
+  --print: "Lilita One", var(--font-display);
+  --navy: #051f33;
+  --paper: #fff1c8;
+  --gold: #ffbf26;
+  --canvas: #f7ecd1;
+  --surface: #fff8e6;
+  --surface-soft: #f3e5c4;
+  --ink: #092639;
   --muted: #56645d;
-  --line: #c7cec4;
-  --accent: #315e49;
+  --line: #c8b994;
+  --accent: #006053;
   --on-accent: #ffffff;
-  --hover: #254b39;
-  --focus: #386eaa;
+  --hover: #004338;
+  --focus: #ce4b23;
   --danger: #963a37;
   --shadow: 0 14px 42px #24372b12;
   --scroll-thumb: #78887d;
@@ -19,15 +23,15 @@
   background: var(--canvas);
 }
 :root[data-theme="dark"] {
-  --canvas: #15161a;
-  --surface: #202126;
-  --surface-soft: #2b2d34;
-  --ink: #f2f3f5;
+  --canvas: #081e29;
+  --surface: #102f39;
+  --surface-soft: #1c4047;
+  --ink: #fff5da;
   --muted: #b8bbc5;
-  --line: #454853;
-  --accent: #b8c8ff;
-  --on-accent: #192340;
-  --hover: #d0dbff;
+  --line: #476069;
+  --accent: #ffcb54;
+  --on-accent: #102333;
+  --hover: #ffdc84;
   --focus: #9fcaff;
   --danger: #ffb0a8;
   --shadow: 0 14px 42px #0003;
@@ -128,10 +132,8 @@ textarea {
   border: 0;
 }
 /* Entry and lobby share the same paper-and-felt surfaces. */
-.portal-feature,
 .entry-panel,
 .lobby-window,
-:root[data-theme="dark"] .portal-feature,
 :root[data-theme="dark"] .entry-panel,
 :root[data-theme="dark"] .lobby-window {
   background: var(--surface);
@@ -139,7 +141,6 @@ textarea {
   box-shadow: var(--shadow);
 }
 .entry-primary,
-.portal-feature__button,
 .lobby-actions button:first-child,
 .lobby-actions button:nth-child(3),
 :root[data-theme="dark"] .entry-primary {
@@ -156,29 +157,6 @@ textarea {
 }
 .entry-content {
   padding: clamp(1.2rem, 3vw, 2.5rem);
-}
-.entry-visual,
-:root[data-theme="dark"] .entry-visual {
-  background: var(--surface-soft);
-}
-.entry-visual > img {
-  border-radius: 4px;
-}
-.portal-categories {
-  border-color: var(--line);
-}
-.game-tile,
-.game-tile--placeholder,
-:root[data-theme="dark"] .game-tile {
-  background: var(--surface);
-  color: var(--ink);
-  border-color: var(--line);
-  box-shadow: none;
-}
-.game-tile small,
-.game-tile__status,
-:root[data-theme="dark"] .game-tile small {
-  color: var(--muted);
 }
 .lobby-stage {
   padding: clamp(1rem, 4vw, 3rem);
@@ -344,7 +322,7 @@ textarea {
   border-color: var(--line);
 }
 /* Board takes the available height; utility panels remain quiet. */
-.app-shell:not(.entry-shell):not(.portal-shell):not(.app-shell--lobby) {
+.app-shell:not(.entry-shell):not(.app-shell--lobby) {
   max-width: 1840px;
   padding: 1rem 1.25rem;
 }
@@ -381,20 +359,22 @@ textarea {
   max-height: none;
 }
 .board-bg {
-  fill: #faf6e9;
-  stroke: #d2cbbb;
-  stroke-width: 1;
+  fill: #ffefc9;
+  stroke: #092639;
+  stroke-width: 4;
 }
 .base-yard {
-  stroke-width: 2;
+  stroke: #092639;
+  stroke-width: 5;
 }
 .base-slot,
 .track-cell,
 .home-cell {
-  stroke-width: 2.5;
+  stroke-width: 4;
 }
-.track-cell {
-  filter: none;
+.track-cell:not(.start-cell) {
+  fill: #fff9e7;
+  stroke: #092639;
 }
 .panel-block,
 :root[data-theme="dark"] .panel-block {
@@ -657,7 +637,7 @@ textarea {
   }
 }
 @media (max-width: 760px) {
-  .app-shell:not(.entry-shell):not(.portal-shell):not(.app-shell--lobby) {
+  .app-shell:not(.entry-shell):not(.app-shell--lobby) {
     padding: 0.5rem;
   }
   .top-bar {
@@ -920,43 +900,6 @@ textarea {
   }
 }
 /* Live-feedback revision: neutral night mode, stable controls and straight artwork. */
-.portal-stage {
-  min-height: 0;
-  height: calc(100svh - 3.6rem);
-  max-height: 860px;
-  grid-template-rows: auto minmax(0, 1fr);
-  align-content: stretch;
-}
-.portal-feature {
-  min-height: 0;
-}
-.portal-feature__media,
-:root[data-theme="dark"] .portal-feature__media {
-  background: var(--surface-soft);
-  min-height: 0;
-}
-.portal-feature__media img:first-child,
-.entry-visual > img {
-  transform: none;
-  animation: none;
-  box-shadow: none;
-  border-radius: 12px;
-  max-height: 100%;
-  object-fit: contain;
-}
-.portal-feature__media img:first-child {
-  width: min(85%, 430px);
-}
-.portal-piece-row,
-.entry-piece-cloud {
-  display: none;
-}
-.entry-visual {
-  padding: 1.5rem;
-}
-.entry-visual > img {
-  width: 100%;
-}
 .lobby-window--solo {
   grid-template-columns: 1fr;
   max-width: 800px;
@@ -1123,7 +1066,7 @@ textarea {
   min-width: 0;
 }
 @media (min-width: 761px) {
-  .app-shell:not(.entry-shell):not(.portal-shell):not(.app-shell--lobby) {
+  .app-shell:not(.entry-shell):not(.app-shell--lobby) {
     padding-bottom: 0.5rem;
   }
   .playfield {
@@ -1134,38 +1077,6 @@ textarea {
   }
 }
 @media (max-width: 760px) {
-  .portal-shell {
-    padding: 0.8rem;
-  }
-  .portal-stage {
-    height: calc(100svh - 1.6rem);
-  }
-  .portal-feature {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-  .portal-feature__media {
-    order: -1;
-  }
-  .portal-feature__media img:first-child {
-    max-height: 100%;
-    width: auto;
-    max-width: 85%;
-  }
-  .portal-feature__copy {
-    gap: 0.6rem;
-    padding: 1rem;
-  }
-  .portal-feature__copy h2 {
-    font-size: clamp(2rem, 6vw, 3rem);
-    max-width: 16ch;
-  }
-  .portal-feature__copy .lede {
-    font-size: 0.9rem;
-  }
-  .portal-feature__button {
-    min-height: 42px;
-  }
   .side-panel .turn-panel {
     display: none;
   }
@@ -1207,10 +1118,6 @@ textarea {
 :root[data-theme="dark"] .theme-toggle:hover:not(:disabled) {
   background: var(--surface-soft);
   color: var(--ink);
-}
-:root[data-theme="dark"] .portal-feature__media img:first-child {
-  transform: none;
-  filter: none;
 }
 .lobby-main {
   gap: 0.7rem;
